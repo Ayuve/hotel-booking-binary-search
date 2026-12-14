@@ -5,7 +5,7 @@ Aplikasi web interaktif berbasis **Streamlit** dalam **1 file Python (`app.py`)*
 **Anggota Kelompok:**
 - Eky Ayu Veriska
 - Duta Sekar Alim
-- Dina
+- Dini Fajrina Uyun Nurjanainah
 
 ## Cara Menjalankan di Lokal
 1. Salin file `hotel_bookings.csv` dari Kaggle ke folder ini (opsional — bisa juga diunggah langsung lewat sidebar di aplikasi).
