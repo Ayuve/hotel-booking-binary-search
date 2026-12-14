@@ -464,7 +464,7 @@ def r2_log_fit(n_series: pd.Series, y_ns_series: pd.Series) -> Tuple[float, floa
 st.title("Analisis Kompleksitas Algoritma: Binary Search Iteratif vs Rekursif")
 st.caption(
     "Studi Kasus: Pencarian Data Pemesanan Hotel (*Hotel Booking Demand* - Kaggle) | "
-    "Kelompok: Eky Ayu Veriska, Duta Sekar Alim, Dina | S-1 Sains Data, Universitas Telkom"
+    "Kelompok: Eky Ayu Veriska, Duta Sekar Alim, Dini Fajrina Uyun Nurjanainah | S-1 Sains Data, Universitas Telkom"
 )
 
 
@@ -773,7 +773,7 @@ with tab4:
 **Anggota Kelompok:**
 - **Eky Ayu Veriska**
 - **Duta Sekar Alim**
-- **Dina**
+- **Dini Fajrina Uyun Nurjanainah**
 
 **Perbandingan Kompleksitas Teoritis:**
 - **Binary Search Iteratif:**
