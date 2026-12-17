@@ -18,8 +18,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="AKA: Binary Search Hotel Booking Demand",
-    page_icon="🏨",
+    page_title="Analisis Kompleksitas: Binary Search Hotel Booking Demand",
     layout="wide",
 )
 
@@ -29,6 +28,10 @@ st.set_page_config(
 st.markdown(
     """
 <style>
+  .block-container {
+    padding-top: 1.6rem;
+    padding-bottom: 2.2rem;
+  }
   div[data-testid="stMetric"] {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(148, 163, 184, 0.25);
@@ -616,11 +619,11 @@ def render_step_visualizer(steps: List[Dict[str, Any]], total_n: int, target_val
 <div class="card">
   <div class="top-row">
     <div class="controls">
-      <button class="primary" id="btnPlay" onclick="togglePlay()">▶ Putar</button>
-      <button onclick="goStep(0)">⏮ Awal</button>
-      <button onclick="goStep(cur - 1)">◀ Prev</button>
-      <button onclick="goStep(cur + 1)">Next ▶</button>
-      <button onclick="goStep(DATA.steps.length - 1)">Akhir ⏭</button>
+      <button class="primary" id="btnPlay" onclick="togglePlay()">Putar</button>
+      <button onclick="goStep(0)">Awal</button>
+      <button onclick="goStep(cur - 1)">Sebelumnya</button>
+      <button onclick="goStep(cur + 1)">Berikutnya</button>
+      <button onclick="goStep(DATA.steps.length - 1)">Akhir</button>
       <label style="font-size:12px; color:#94a3b8; margin-left:6px;">
         Kecepatan: <input id="spd" type="range" min="200" max="1400" value="700" step="100" style="width:80px; vertical-align:middle;"/>
       </label>
@@ -712,13 +715,13 @@ function goStep(idx) {{
 
 function stopPlay() {{
   if (timer) {{ clearInterval(timer); timer = null; }}
-  document.getElementById("btnPlay").textContent = "▶ Putar";
+  document.getElementById("btnPlay").textContent = "Putar";
 }}
 
 function togglePlay() {{
   if (timer) {{ stopPlay(); return; }}
   if (cur >= DATA.steps.length - 1) cur = 0;
-  document.getElementById("btnPlay").textContent = "⏸ Jeda";
+  document.getElementById("btnPlay").textContent = "Jeda";
   const delay = Number(document.getElementById("spd").value || 700);
   timer = setInterval(() => {{
     if (cur < DATA.steps.length - 1) {{
@@ -750,8 +753,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.caption(
-    "Kelompok: **Eky Ayu Veriska**, **Duta Sekar Alim**, **Dini Fajrina Uyun Nurjanainah** | "
-    "S-1 Sains Data, Fakultas Informatika, Universitas Telkom"
+    "Evaluasi teoretis dan empiris efisiensi waktu serta kompleksitas ruang pada dataset reservasi hotel historis."
 )
 
 
@@ -806,7 +808,7 @@ tab1, tab2, tab3, tab4 = st.tabs(
         "1. Simulator & Pencarian Live",
         "2. Benchmark & Eksplorasi Skala",
         "3. Cleaning & EDA Interaktif",
-        "4. Teori, Kode & Tim",
+        "4. Analisis Teoretis & Kode",
     ]
 )
 
@@ -819,13 +821,13 @@ with tab1:
     # Preset skenario cepat
     p_col1, p_col2, p_col3, p_col4 = st.columns(4)
     preset_clicked: Optional[str] = None
-    if p_col1.button("⚡ Best Case (Target di Tengah)", use_container_width=True):
+    if p_col1.button("Best Case: Tengah", use_container_width=True):
         preset_clicked = "best"
-    if p_col2.button("💥 Worst Case (Tidak Ketemu)", use_container_width=True):
+    if p_col2.button("Worst Case: Absen", use_container_width=True):
         preset_clicked = "worst"
-    if p_col3.button("📅 Tanggal Sibuk (2016-07-15)", use_container_width=True):
+    if p_col3.button("Studi: 2016-07-15", use_container_width=True):
         preset_clicked = "busy_day"
-    if p_col4.button("🗓️ Rentang 1 Minggu (2016-07-15..21)", use_container_width=True):
+    if p_col4.button("Rentang: 15-21 Jul", use_container_width=True):
         preset_clicked = "week_range"
 
     col_opt1, col_opt2, col_opt3 = st.columns(3)
@@ -897,25 +899,25 @@ with tab1:
 
         if preset_clicked == "best":
             q_start = q_end = int(trace_arr[(len(trace_arr) - 1) // 2])
-            sim_label = f"⚡ Best Case (Target tepat di indeks tengah: {q_start})"
+            sim_label = f"Best Case (Target tepat di indeks tengah: {q_start})"
         elif preset_clicked == "worst":
             q_start = q_end = -1
-            sim_label = "💥 Worst Case (Target = -1, tidak ada di dataset)"
+            sim_label = "Worst Case (Target = -1, tidak ditemukan di dataset)"
         elif preset_clicked == "busy_day":
             trace_df = df_by_date.iloc[:n_pakai]
             trace_arr = arr_dates[:n_pakai]
             trace_key_lbl = "arrival_date"
             q_start = q_end = 20160715
-            sim_label = "📅 Studi Kasus: Tanggal 2016-07-15"
+            sim_label = "Studi Kasus: Tanggal 2016-07-15"
         elif preset_clicked == "week_range":
             trace_df = df_by_date.iloc[:n_pakai]
             trace_arr = arr_dates[:n_pakai]
             trace_key_lbl = "arrival_date"
             q_start, q_end = 20160715, 20160721
-            sim_label = "🗓️ Studi Kasus: Rentang 2016-07-15 s.d. 2016-07-21"
+            sim_label = "Studi Kasus: Rentang 2016-07-15 s.d. 2016-07-21"
         else:
             q_start, q_end = int(val_start), int(val_end)
-            sim_label = f"🔎 Kueri Kustom ({trace_key_lbl}: {q_start} s.d. {q_end})"
+            sim_label = f"Kueri Kustom ({trace_key_lbl}: {q_start} s.d. {q_end})"
 
         reps = 200
         t0 = time.perf_counter_ns()
@@ -1212,17 +1214,12 @@ with tab3:
             st.dataframe(miss_only, use_container_width=True)
 
 # ==============================================================================
-# TAB 4: ANALISIS TEORETIS, KODE & PROFIL KELOMPOK
+# TAB 4: ANALISIS TEORETIS & IMPLEMENTASI KODE
 # ==============================================================================
 with tab4:
-    st.subheader("Analisis Kompleksitas Asimtotik & Anggota Kelompok")
+    st.subheader("Analisis Kompleksitas Asimtotik")
     st.markdown(
         """
-**Anggota Kelompok:**
-- **Eky Ayu Veriska**
-- **Duta Sekar Alim**
-- **Dini Fajrina Uyun Nurjanainah**
-
 **Perbandingan Kompleksitas Teoritis:**
 - **Binary Search Iteratif:**
   - *Best Case:* $\\Omega(1)$ (target tepat berada di indeks tengah `mid` pada iterasi pertama).

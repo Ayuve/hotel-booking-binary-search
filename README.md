@@ -1,11 +1,6 @@
 # Analisis Kompleksitas Algoritma: Binary Search Iteratif vs Rekursif pada *Hotel Booking Demand*
 
-Proyek Tugas Besar Mata Kuliah **Analisis Kompleksitas Algoritma** — Program Studi S-1 Sains Data, Fakultas Informatika, Universitas Telkom.
-
-**Anggota Kelompok:**
-- **Eky Ayu Veriska**
-- **Duta Sekar Alim**
-- **Dini Fajrina Uyun Nurjanainah**
+Implementasi, audit pembersihan data, serta evaluasi empiris efisiensi waktu dan kompleksitas ruang algoritma **Binary Search Iteratif** dan **Rekursif** pada dataset reservasi hotel historis.
 
 ---
 
