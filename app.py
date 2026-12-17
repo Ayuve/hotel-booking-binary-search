@@ -29,8 +29,10 @@ st.markdown(
     """
 <style>
   .block-container {
-    padding-top: 1.6rem;
-    padding-bottom: 2.2rem;
+    padding-top: 3.4rem;
+    padding-bottom: 2.5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
   div[data-testid="stMetric"] {
     background: rgba(255, 255, 255, 0.04);
@@ -48,6 +50,7 @@ st.markdown(
     color: #2dd4bf;
     border: 1px solid rgba(45, 212, 191, 0.35);
     margin-right: 6px;
+    margin-bottom: 4px;
   }
 </style>
 """,
@@ -443,8 +446,8 @@ def _measure_peak_mem_bytes(fn: Callable[[], object], loops: int = 40) -> int:
 def run_benchmark(
     arr_full: List[int],
     key_name: str = "arrival_date_int",
-    batches: int = 10,
-    inner_repeats: int = 250,
+    batches: int = 15,
+    inner_repeats: int = 300,
 ) -> pd.DataFrame:
     if not arr_full:
         raise ValueError("Array kunci kosong, tidak dapat menjalankan benchmark.")
@@ -459,7 +462,7 @@ def run_benchmark(
         mid_target = sub[(n - 1) // 2]
         miss_target = -1
         q_start, q_end = sub[n // 4], sub[(3 * n) // 4]
-        rand_targets = [sub[i] for i in rng.integers(0, n, size=200)]
+        rand_targets = [sub[i] for i in rng.integers(0, n, size=300)]
 
         b_it, _, _ = _bench_stats_ns(
             lambda: binary_search_iteratif(sub, mid_target), batches, inner_repeats
@@ -499,14 +502,14 @@ def run_benchmark(
 
         end_target = sub[-1]
         lin_med, _, _ = _bench_stats_ns(
-            lambda: linear_search_exact(sub, end_target), batches=5, inner_repeats=15
+            lambda: linear_search_exact(sub, end_target), batches=7, inner_repeats=20
         )
 
         _, cmp_it = binary_search_iteratif_counted(sub, miss_target)
         _, cmp_rec = binary_search_rekursif_counted(sub, 0, n - 1, miss_target)
 
-        mem_it = _measure_peak_mem_bytes(lambda: binary_search_iteratif(sub, miss_target))
-        mem_rec = _measure_peak_mem_bytes(lambda: binary_search_rekursif(sub, 0, n - 1, miss_target))
+        mem_it = _measure_peak_mem_bytes(lambda: binary_search_iteratif(sub, miss_target), loops=50)
+        mem_rec = _measure_peak_mem_bytes(lambda: binary_search_rekursif(sub, 0, n - 1, miss_target), loops=50)
 
         records.append(
             {
@@ -545,6 +548,15 @@ def r2_log_fit(n_series: pd.Series, y_ns_series: pd.Series) -> Tuple[float, floa
     ss_tot = float(np.sum((y - np.mean(y)) ** 2))
     r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
     return float(slope), float(intercept), float(r2), y_pred
+
+
+def style_altair(chart: alt.Chart) -> alt.Chart:
+    """Menerapkan tata letak bersih agar judul, sumbu, dan legenda tidak terpotong."""
+    return (
+        chart.properties(padding={"top": 10, "bottom": 10, "left": 8, "right": 12})
+        .configure_legend(orient="bottom", direction="horizontal", titleLimit=200, labelLimit=200)
+        .configure_view(strokeWidth=0)
+    )
 
 
 def render_step_visualizer(steps: List[Dict[str, Any]], total_n: int, target_val: int, key_label: str) -> None:
@@ -738,7 +750,7 @@ render();
 </body>
 </html>
 """
-    components.html(html_code, height=405, scrolling=False)
+    components.html(html_code, height=455, scrolling=True)
 
 
 # ==============================================================================
@@ -801,7 +813,12 @@ c1.metric("Baris Mentah", f"{int(meta['raw_rows']):,}")
 c2.metric("Baris Bersih Siap Uji", f"{int(meta['clean_rows']):,}")
 retensi = (meta["clean_rows"] / max(meta["raw_rows"], 1.0)) * 100.0
 c3.metric("Retensi Cleaning", f"{retensi:.1f}%")
-c4.metric("Waktu Pra-Sorting", f"{meta['sort_date_ms']:.1f} ms")
+c4.metric(
+    "Waktu Pra-Sorting",
+    f"{meta['sort_date_ms']:.1f} ms",
+    delta=f"Lead time: {meta['sort_lead_ms']:.1f} ms",
+    delta_color="off",
+)
 
 tab1, tab2, tab3, tab4 = st.tabs(
     [
@@ -827,7 +844,7 @@ with tab1:
         preset_clicked = "worst"
     if p_col3.button("Studi: 2016-07-15", use_container_width=True):
         preset_clicked = "busy_day"
-    if p_col4.button("Rentang: 15-21 Jul", use_container_width=True):
+    if p_col4.button("Rentang: 1-7 Jul 2016", use_container_width=True):
         preset_clicked = "week_range"
 
     col_opt1, col_opt2, col_opt3 = st.columns(3)
@@ -913,8 +930,8 @@ with tab1:
             trace_df = df_by_date.iloc[:n_pakai]
             trace_arr = arr_dates[:n_pakai]
             trace_key_lbl = "arrival_date"
-            q_start, q_end = 20160715, 20160721
-            sim_label = "Studi Kasus: Rentang 2016-07-15 s.d. 2016-07-21"
+            q_start, q_end = 20160701, 20160707
+            sim_label = "Studi Kasus: Rentang 2016-07-01 s.d. 2016-07-07"
         else:
             q_start, q_end = int(val_start), int(val_end)
             sim_label = f"Kueri Kustom ({trace_key_lbl}: {q_start} s.d. {q_end})"
@@ -991,16 +1008,17 @@ with tab1:
                     filtered.groupby([grp_col, "hotel"], as_index=False)
                     .agg(Jumlah_Booking=("adr", "count"), Rata_ADR=("adr", "mean"))
                 )
-                ch = (
+                st.markdown("**Ringkasan Interaktif Hasil Pencarian** *(Arahkan kursor pada batang untuk detail)*")
+                ch = style_altair(
                     alt.Chart(agg)
                     .mark_bar()
                     .encode(
                         x=alt.X(f"{grp_col}:O" if grp_col == "arrival_date" else f"{grp_col}:Q", title=grp_col),
                         y=alt.Y("Jumlah_Booking:Q", title="Jumlah Booking"),
-                        color=alt.Color("hotel:N", title="Hotel"),
+                        color=alt.Color("hotel:N", title="Jenis Hotel"),
                         tooltip=[grp_col, "hotel", "Jumlah_Booking", alt.Tooltip("Rata_ADR:Q", format=".2f")],
                     )
-                    .properties(height=240, title="Ringkasan Interaktif Hasil Pencarian (Arahkan Kursor untuk Detail)")
+                    .properties(height=250)
                     .interactive()
                 )
                 st.altair_chart(ch, use_container_width=True)
@@ -1049,94 +1067,273 @@ with tab2:
 
     b_col1, b_col2 = st.columns([2, 1])
     kunci_bench = b_col1.selectbox("Pilih Kunci Uji Benchmark", ["arrival_date_int", "lead_time"])
-    batches = b_col2.number_input("Jumlah Batch Median/IQR", min_value=5, max_value=20, value=10, step=1)
+    batches = b_col2.number_input("Jumlah Batch Median/IQR", min_value=5, max_value=20, value=15, step=1)
 
     if st.button("Jalankan Benchmark Multi-Ukuran n", type="primary"):
         target_arr = arr_dates if kunci_bench == "arrival_date_int" else arr_leads
         with st.spinner("Mengukur waktu eksekusi, pita IQR, memori puncak, dan kurva O(log n)..."):
-            df_bench = run_benchmark(target_arr, key_name=kunci_bench, batches=int(batches), inner_repeats=250)
+            df_bench = run_benchmark(target_arr, key_name=kunci_bench, batches=int(batches), inner_repeats=300)
         st.session_state["df_bench"] = df_bench
         st.session_state["kunci_bench"] = kunci_bench
 
     if "df_bench" in st.session_state:
         df_b = st.session_state["df_bench"].copy()
         k_lbl = st.session_state["kunci_bench"]
-        s_it, _, r2_it, _ = r2_log_fit(df_b["n"], df_b["Worst_It_ns"])
-        s_rec, _, r2_rec, _ = r2_log_fit(df_b["n"], df_b["Worst_Rec_ns"])
+        s_it, b_it, r2_it, pred_it = r2_log_fit(df_b["n"], df_b["Worst_It_ns"])
+        s_rec, b_rec, r2_rec, pred_rec = r2_log_fit(df_b["n"], df_b["Worst_Rec_ns"])
 
         r_col1, r_col2, r_col3 = st.columns(3)
-        r_col1.metric("Fit O(log₂ n) Iteratif", f"R² = {r2_it:.4f}", f"Slope {s_it:.3f} µs/bit")
-        r_col2.metric("Fit O(log₂ n) Rekursif", f"R² = {r2_rec:.4f}", f"Slope {s_rec:.3f} µs/bit")
+        r_col1.metric("Fit O(log2 n) Iteratif", f"R² = {r2_it:.4f}", f"T(n) = {s_it:.3f}*log2(n) + {b_it:.3f} µs", delta_color="off")
+        r_col2.metric("Fit O(log2 n) Rekursif", f"R² = {r2_rec:.4f}", f"T(n) = {s_rec:.3f}*log2(n) + {b_rec:.3f} µs", delta_color="off")
         max_spd = df_b["Speedup_It_vs_Linear"].iloc[-1]
         r_col3.metric(f"Speedup vs Linear (n={df_b['n'].iloc[-1]:,})", f"{max_spd:,.1f}x lebih cepat")
 
-        opt_c1, opt_c2 = st.columns([3, 1])
-        skala_x = opt_c2.radio("Skala Sumbu X", ["log", "linear"], horizontal=True)
-        kurva_pilihan = opt_c1.multiselect(
-            "Pilih Kurva Waktu yang Ditampilkan (Arahkan Kursor pada Grafik)",
-            ["Best Iteratif", "Best Rekursif", "Worst Iteratif", "Worst Rekursif", "Average Iteratif", "Range Iteratif", "Linear O(n)"],
-            default=["Best Iteratif", "Worst Iteratif", "Worst Rekursif", "Range Iteratif"],
-        )
+        # --- GRAFIK 1 (Selaras ipynb): Best vs Worst (Pita IQR) & Average vs Range ---
+        st.markdown(f"**Grafik 1 — Perbandingan Best, Average, Worst (Median & Pita IQR Q25–Q75) & Range Search (`{k_lbl}`)**")
+        g1_col1, g1_col2 = st.columns(2)
 
-        col_map = {
-            "Best Iteratif": "Best_It_ns",
-            "Best Rekursif": "Best_Rec_ns",
-            "Worst Iteratif": "Worst_It_ns",
-            "Worst Rekursif": "Worst_Rec_ns",
-            "Average Iteratif": "Avg_It_ns",
-            "Range Iteratif": "Range_It_ns",
-            "Linear O(n)": "Linear_Last_ns",
-        }
-        if kurva_pilihan:
-            plot_df = df_b[["n", "Comps_Worst_Iter", "Speedup_It_vs_Linear"]].copy()
-            for lbl in kurva_pilihan:
-                plot_df[lbl] = (df_b[col_map[lbl]] / 1000.0).round(4)
-            melted = plot_df.melt(
-                id_vars=["n", "Comps_Worst_Iter", "Speedup_It_vs_Linear"],
-                value_vars=kurva_pilihan,
-                var_name="Algoritma",
-                value_name="Waktu_us",
+        with g1_col1:
+            st.caption("Best Case vs Worst Case (Median & Pita IQR)")
+            iqr_it = pd.DataFrame({
+                "n": df_b["n"],
+                "q25": df_b["Worst_It_Q25_ns"] / 1000.0,
+                "q75": df_b["Worst_It_Q75_ns"] / 1000.0,
+                "Seri": "IQR Worst Iteratif",
+            })
+            iqr_rec = pd.DataFrame({
+                "n": df_b["n"],
+                "q25": df_b["Worst_Rec_Q25_ns"] / 1000.0,
+                "q75": df_b["Worst_Rec_Q75_ns"] / 1000.0,
+                "Seri": "IQR Worst Rekursif",
+            })
+            line_bw = pd.DataFrame({
+                "n": df_b["n"],
+                "Best Iteratif": (df_b["Best_It_ns"] / 1000.0).round(4),
+                "Best Rekursif": (df_b["Best_Rec_ns"] / 1000.0).round(4),
+                "Worst Iteratif (Median)": (df_b["Worst_It_ns"] / 1000.0).round(4),
+                "Worst Rekursif (Median)": (df_b["Worst_Rec_ns"] / 1000.0).round(4),
+            }).melt(id_vars=["n"], var_name="Kurva", value_name="Waktu_us")
+
+            band_it = alt.Chart(iqr_it).mark_area(opacity=0.18, color="#0f766e").encode(
+                x=alt.X("n:Q", scale=alt.Scale(type="log")),
+                y="q25:Q",
+                y2="q75:Q",
             )
-            chart_time = (
-                alt.Chart(melted)
+            band_rec = alt.Chart(iqr_rec).mark_area(opacity=0.18, color="#dc2626").encode(
+                x=alt.X("n:Q", scale=alt.Scale(type="log")),
+                y="q25:Q",
+                y2="q75:Q",
+            )
+            lines_bw = alt.Chart(line_bw).mark_line(point=True).encode(
+                x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (skala log)"),
+                y=alt.Y("Waktu_us:Q", title="Running Time (µs)"),
+                color=alt.Color(
+                    "Kurva:N",
+                    scale=alt.Scale(
+                        domain=["Best Iteratif", "Best Rekursif", "Worst Iteratif (Median)", "Worst Rekursif (Median)"],
+                        range=["#38bdf8", "#a855f7", "#0f766e", "#dc2626"],
+                    ),
+                ),
+                strokeDash=alt.condition(
+                    alt.FieldOneOfPredicate(field="Kurva", oneOf=["Best Iteratif", "Best Rekursif"]),
+                    alt.value([5, 4]),
+                    alt.value([0]),
+                ),
+                tooltip=[alt.Tooltip("n:Q", format=","), "Kurva:N", alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f")],
+            )
+            st.altair_chart(style_altair(alt.layer(band_it, band_rec, lines_bw).properties(height=300).interactive()), use_container_width=True)
+
+        with g1_col2:
+            st.caption("Average Case & Range Search")
+            line_ar = pd.DataFrame({
+                "n": df_b["n"],
+                "Average Iteratif": (df_b["Avg_It_ns"] / 1000.0).round(4),
+                "Average Rekursif": (df_b["Avg_Rec_ns"] / 1000.0).round(4),
+                "Range Search Iteratif": (df_b["Range_It_ns"] / 1000.0).round(4),
+                "Range Search Rekursif": (df_b["Range_Rec_ns"] / 1000.0).round(4),
+            }).melt(id_vars=["n"], var_name="Kurva", value_name="Waktu_us")
+            ch_ar = style_altair(
+                alt.Chart(line_ar)
                 .mark_line(point=True)
                 .encode(
-                    x=alt.X("n:Q", scale=alt.Scale(type=skala_x), title=f"Ukuran Input n ({skala_x})"),
-                    y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log" if "Linear O(n)" in kurva_pilihan else "linear"), title="Running Time (µs)"),
-                    color=alt.Color("Algoritma:N"),
-                    tooltip=[
-                        alt.Tooltip("n:Q", format=","),
-                        "Algoritma:N",
-                        alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f"),
-                        alt.Tooltip("Comps_Worst_Iter:Q", title="Perbandingan"),
-                        alt.Tooltip("Speedup_It_vs_Linear:Q", title="Speedup vs O(n)"),
-                    ],
+                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (skala log)"),
+                    y=alt.Y("Waktu_us:Q", title="Running Time (µs)"),
+                    color=alt.Color(
+                        "Kurva:N",
+                        scale=alt.Scale(
+                            domain=["Average Iteratif", "Average Rekursif", "Range Search Iteratif", "Range Search Rekursif"],
+                            range=["#38bdf8", "#a855f7", "#0f766e", "#dc2626"],
+                        ),
+                    ),
+                    strokeDash=alt.condition(
+                        alt.FieldOneOfPredicate(field="Kurva", oneOf=["Average Iteratif", "Average Rekursif"]),
+                        alt.value([5, 4]),
+                        alt.value([0]),
+                    ),
+                    tooltip=[alt.Tooltip("n:Q", format=","), "Kurva:N", alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f")],
                 )
-                .properties(height=360, title=f"Perbandingan Interaktif Running Time ({k_lbl})")
+                .properties(height=300)
                 .interactive()
             )
-            st.altair_chart(chart_time, use_container_width=True)
+            st.altair_chart(ch_ar, use_container_width=True)
 
-        mem_df = pd.DataFrame(
-            {
+        # --- GRAFIK 2 (Selaras ipynb): Verifikasi O(log n) R^2, vs Linear O(n), & Memori ---
+        st.markdown(f"**Grafik 2 — Verifikasi Empiris Kurva O(log n), Perbandingan vs Linear O(n), & Memori Puncak (`{k_lbl}`)**")
+        g2_col1, g2_col2, g2_col3 = st.columns(3)
+
+        with g2_col1:
+            st.caption(f"Verifikasi Kurva O(log n) (R² It={r2_it:.3f}, Rec={r2_rec:.3f})")
+            fit_emp = pd.DataFrame({
+                "n": df_b["n"],
+                "Empiris Iteratif": (df_b["Worst_It_ns"] / 1000.0).round(4),
+                "Empiris Rekursif": (df_b["Worst_Rec_ns"] / 1000.0).round(4),
+            }).melt(id_vars=["n"], var_name="Seri", value_name="Waktu_us")
+            fit_line = pd.DataFrame({
+                "n": df_b["n"],
+                "Fit O(log n) Iteratif": np.round(pred_it, 4),
+                "Fit O(log n) Rekursif": np.round(pred_rec, 4),
+            }).melt(id_vars=["n"], var_name="Seri", value_name="Waktu_us")
+
+            pts = alt.Chart(fit_emp).mark_point(filled=True, size=55).encode(
+                x=alt.X("n:Q", title="Ukuran Input n"),
+                y=alt.Y("Waktu_us:Q", title="Running Time (µs)"),
+                color=alt.Color(
+                    "Seri:N",
+                    scale=alt.Scale(
+                        domain=["Empiris Iteratif", "Empiris Rekursif", "Fit O(log n) Iteratif", "Fit O(log n) Rekursif"],
+                        range=["#0f766e", "#dc2626", "#14b8a6", "#f87171"],
+                    ),
+                ),
+                tooltip=[alt.Tooltip("n:Q", format=","), "Seri:N", alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f")],
+            )
+            lns = alt.Chart(fit_line).mark_line(strokeWidth=2).encode(
+                x="n:Q",
+                y="Waktu_us:Q",
+                color="Seri:N",
+                tooltip=[alt.Tooltip("n:Q", format=","), "Seri:N", alt.Tooltip("Waktu_us:Q", title="Prediksi (µs)", format=".4f")],
+            )
+            st.altair_chart(style_altair(alt.layer(pts, lns).properties(height=275).interactive()), use_container_width=True)
+
+        with g2_col2:
+            st.caption("Binary Search O(log n) vs Linear Search O(n) (Log-Log)")
+            vs_df = pd.DataFrame({
+                "n": df_b["n"],
+                "Linear Search O(n)": (df_b["Linear_Last_ns"] / 1000.0).round(4),
+                "Binary Rekursif O(log n)": (df_b["Worst_Rec_ns"] / 1000.0).round(4),
+                "Binary Iteratif O(log n)": (df_b["Worst_It_ns"] / 1000.0).round(4),
+            }).melt(id_vars=["n"], var_name="Algoritma", value_name="Waktu_us")
+            ch_vs = style_altair(
+                alt.Chart(vs_df)
+                .mark_line(point=True)
+                .encode(
+                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (log)"),
+                    y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log"), title="Running Time (µs, log)"),
+                    color=alt.Color(
+                        "Algoritma:N",
+                        scale=alt.Scale(
+                            domain=["Linear Search O(n)", "Binary Rekursif O(log n)", "Binary Iteratif O(log n)"],
+                            range=["#94a3b8", "#dc2626", "#0f766e"],
+                        ),
+                    ),
+                    tooltip=[alt.Tooltip("n:Q", format=","), "Algoritma:N", alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f")],
+                )
+                .properties(height=275)
+                .interactive()
+            )
+            st.altair_chart(ch_vs, use_container_width=True)
+
+        with g2_col3:
+            st.caption("Pemakaian Memori Puncak (tracemalloc)")
+            mem_df = pd.DataFrame({
                 "n": df_b["n"],
                 "Iteratif O(1)": df_b["Mem_It_Bytes"],
                 "Rekursif O(log n)": df_b["Mem_Rec_Bytes"],
-            }
-        ).melt(id_vars=["n"], var_name="Versi", value_name="Bytes")
-        chart_mem = (
-            alt.Chart(mem_df)
-            .mark_line(point=True)
-            .encode(
-                x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (log)"),
-                y=alt.Y("Bytes:Q", title="Peak Traced Memory (Bytes)"),
-                color="Versi:N",
-                tooltip=[alt.Tooltip("n:Q", format=","), "Versi:N", "Bytes:Q"],
+            }).melt(id_vars=["n"], var_name="Versi", value_name="Bytes")
+            ch_mem = style_altair(
+                alt.Chart(mem_df)
+                .mark_line(point=True)
+                .encode(
+                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (log)"),
+                    y=alt.Y("Bytes:Q", title="Peak Traced Memory (Bytes)"),
+                    color=alt.Color(
+                        "Versi:N",
+                        scale=alt.Scale(domain=["Iteratif O(1)", "Rekursif O(log n)"], range=["#0f766e", "#dc2626"]),
+                    ),
+                    tooltip=[alt.Tooltip("n:Q", format=","), "Versi:N", "Bytes:Q"],
+                )
+                .properties(height=275)
+                .interactive()
             )
-            .properties(height=260, title="Pemakaian Memori Puncak Interaktif (tracemalloc)")
-            .interactive()
+            st.altair_chart(ch_mem, use_container_width=True)
+
+        with st.expander("Eksplorasi Kurva Waktu Kustom & Perbandingan Fleksibel"):
+            opt_c1, opt_c2 = st.columns([3, 1])
+            skala_x = opt_c2.radio("Skala Sumbu X", ["log", "linear"], horizontal=True)
+            kurva_pilihan = opt_c1.multiselect(
+                "Pilih Kurva Waktu yang Ditampilkan",
+                ["Best Iteratif", "Best Rekursif", "Worst Iteratif", "Worst Rekursif", "Average Iteratif", "Range Iteratif", "Linear O(n)"],
+                default=["Best Iteratif", "Worst Iteratif", "Worst Rekursif", "Range Iteratif"],
+            )
+
+            col_map = {
+                "Best Iteratif": "Best_It_ns",
+                "Best Rekursif": "Best_Rec_ns",
+                "Worst Iteratif": "Worst_It_ns",
+                "Worst Rekursif": "Worst_Rec_ns",
+                "Average Iteratif": "Avg_It_ns",
+                "Range Iteratif": "Range_It_ns",
+                "Linear O(n)": "Linear_Last_ns",
+            }
+            if kurva_pilihan:
+                plot_df = df_b[["n", "Comps_Worst_Iter", "Speedup_It_vs_Linear"]].copy()
+                for lbl in kurva_pilihan:
+                    plot_df[lbl] = (df_b[col_map[lbl]] / 1000.0).round(4)
+                melted = plot_df.melt(
+                    id_vars=["n", "Comps_Worst_Iter", "Speedup_It_vs_Linear"],
+                    value_vars=kurva_pilihan,
+                    var_name="Algoritma",
+                    value_name="Waktu_us",
+                )
+                chart_time = style_altair(
+                    alt.Chart(melted)
+                    .mark_line(point=True)
+                    .encode(
+                        x=alt.X("n:Q", scale=alt.Scale(type=skala_x), title=f"Ukuran Input n ({skala_x})"),
+                        y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log" if "Linear O(n)" in kurva_pilihan else "linear"), title="Running Time (µs)"),
+                        color=alt.Color("Algoritma:N"),
+                        tooltip=[
+                            alt.Tooltip("n:Q", format=","),
+                            "Algoritma:N",
+                            alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f"),
+                            alt.Tooltip("Comps_Worst_Iter:Q", title="Perbandingan"),
+                            alt.Tooltip("Speedup_It_vs_Linear:Q", title="Speedup vs O(n)"),
+                        ],
+                    )
+                    .properties(height=320)
+                    .interactive()
+                )
+                st.altair_chart(chart_time, use_container_width=True)
+
+        # Analisis Empiris Dinamis (selaras dengan pembahasan di ipynb)
+        n_max = int(df_b["n"].iloc[-1])
+        cmp_max = int(df_b["Comps_Worst_Iter"].iloc[-1])
+        w_it_max = float(df_b["Worst_It_ns"].iloc[-1]) / 1000.0
+        w_rec_max = float(df_b["Worst_Rec_ns"].iloc[-1]) / 1000.0
+        rg_it_max = float(df_b["Range_It_ns"].iloc[-1]) / 1000.0
+        rg_rec_max = float(df_b["Range_Rec_ns"].iloc[-1]) / 1000.0
+        lin_max = float(df_b["Linear_Last_ns"].iloc[-1]) / 1000.0
+        mem_it_max = int(df_b["Mem_It_Bytes"].iloc[-1])
+        mem_rec_max = int(df_b["Mem_Rec_Bytes"].iloc[-1])
+
+        st.markdown("**Ringkasan Analisis Empiris Hasil Benchmark**")
+        st.markdown(
+            f"""
+1. **Jumlah Langkah Perbandingan Identik:** Pada setiap ukuran $n$, Iteratif dan Rekursif melakukan jumlah pembandingan yang persis sama (`1` langkah pada $n=1$ hingga **`{cmp_max}` langkah** pada $n={n_max:,}$, sesuai batas teoritis $\\lfloor \\log_2 n \\rfloor + 1$).
+2. **Iteratif Unggul di *Worst Case* & *Range Search*:** Pada $n={n_max:,}$, **Iteratif** mencatat *Worst Case* `{w_it_max:.2f} µs` dan *Range Search* `{rg_it_max:.2f} µs`, lebih cepat dibanding **Rekursif** (`{w_rec_max:.2f} µs` dan `{rg_rec_max:.2f} µs`) karena bebas *overhead* alokasi *call stack frame* dan *return* berulang.
+3. **Verifikasi Kurva $O(\\log n)$ vs Linear $O(n)$:** Pencocokan regresi terhadap $\\log_2(n)$ menghasilkan $R^2 = {r2_it:.4f}$ (Iteratif) dan $R^2 = {r2_rec:.4f}$ (Rekursif), dengan percepatan **`{max_spd:,.1f}x`** dibanding *Linear Search* (`{lin_max:,.1f} µs` pada $n={n_max:,}$).
+4. **Bukti Empiris *Space Complexity* (`tracemalloc`):** Memori puncak **Iteratif** bertahan pada **`{mem_it_max}` bytes** ($O(1)$ konstan), sedangkan **Rekursif** meningkat mengikuti kedalaman rekursi hingga **`{mem_rec_max}` bytes** ($O(\\log n)$).
+            """
         )
-        st.altair_chart(chart_mem, use_container_width=True)
 
         with st.expander("Lihat Tabel Hasil Benchmark Lengkap & Unduh CSV"):
             st.dataframe(df_b, use_container_width=True)
@@ -1147,7 +1344,7 @@ with tab2:
                 mime="text/csv",
             )
     else:
-        st.info("Klik tombol **Jalankan Benchmark Multi-Ukuran n** untuk melihat grafik hover interaktif dan tabel lengkap.")
+        st.info("Klik tombol **Jalankan Benchmark Multi-Ukuran n** untuk melihat Grafik 1, Grafik 2, analisis empiris, dan tabel lengkap.")
 
 # ==============================================================================
 # TAB 3: AUDIT DATA CLEANING & EDA INTERAKTIF
@@ -1164,40 +1361,66 @@ with tab3:
     if sel_h_eda and "hotel" in eda_df.columns:
         eda_df = eda_df[eda_df["hotel"].isin(sel_h_eda)]
 
+    st.markdown("**Grafik 0 — Pipeline Data Cleaning & Eksplorasi Data (`hotel_bookings.csv`)**")
     if len(eda_df) > 0:
-        eda_ym = eda_df.assign(Bulan=eda_df["arrival_date"].str.slice(0, 7))
-        grp_cols = ["Bulan", "hotel"] if "hotel" in eda_ym.columns else ["Bulan"]
-        monthly_eda = eda_ym.groupby(grp_cols, as_index=False).agg(Jumlah=("adr", "count"), Rata_ADR=("adr", "mean"))
-        ch_month = (
-            alt.Chart(monthly_eda)
-            .mark_line(point=True)
-            .encode(
-                x=alt.X("Bulan:O", title="Bulan Kedatangan"),
-                y=alt.Y("Jumlah:Q", title="Jumlah Booking"),
-                color="hotel:N" if "hotel" in monthly_eda.columns else alt.value("#0f766e"),
-                tooltip=grp_cols + ["Jumlah", alt.Tooltip("Rata_ADR:Q", format=".2f")],
-            )
-            .properties(height=280, title="Tren Volume Booking Bulanan (Hover & Zoom)")
-            .interactive()
-        )
-        st.altair_chart(ch_month, use_container_width=True)
+        eda_c1, eda_c2, eda_c3 = st.columns(3)
 
-        lt_bins = eda_df.assign(
-            Status=eda_df["is_canceled"].map({0: "Tidak Cancel (0)", 1: "Canceled (1)"})
-        )
-        ch_lt = (
-            alt.Chart(lt_bins)
-            .mark_bar(opacity=0.65)
-            .encode(
-                x=alt.X("lead_time:Q", bin=alt.Bin(maxbins=35), title="Lead Time (hari)"),
-                y=alt.Y("count():Q", stack=None, title="Frekuensi"),
-                color="Status:N",
-                tooltip=["Status:N", alt.Tooltip("count():Q", title="Jumlah Booking")],
+        with eda_c1:
+            st.caption("1. Retensi Data per Tahap Cleaning")
+            ch_clean = style_altair(
+                alt.Chart(cleaning_report)
+                .mark_bar(color="#0f766e")
+                .encode(
+                    y=alt.Y("Tahap_Cleaning:N", sort=None, title=None, axis=alt.Axis(labelLimit=180)),
+                    x=alt.X("Sisa_Baris:Q", title="Jumlah Baris"),
+                    tooltip=["Tahap_Cleaning", alt.Tooltip("Sisa_Baris:Q", format=","), alt.Tooltip("Dihapus:Q", format=","), alt.Tooltip("Retensi_Pct:Q", title="Retensi (%)")],
+                )
+                .properties(height=270)
             )
-            .properties(height=260, title="Distribusi Lead Time Berdasarkan Status Pembatalan")
-            .interactive()
+            st.altair_chart(ch_clean, use_container_width=True)
+
+        with eda_c2:
+            st.caption("2. Volume Booking per Bulan Kedatangan")
+            eda_ym = eda_df.assign(Bulan=eda_df["arrival_date"].str.slice(0, 7))
+            grp_cols = ["Bulan", "hotel"] if "hotel" in eda_ym.columns else ["Bulan"]
+            monthly_eda = eda_ym.groupby(grp_cols, as_index=False).agg(Jumlah=("adr", "count"), Rata_ADR=("adr", "mean"))
+            ch_month = style_altair(
+                alt.Chart(monthly_eda)
+                .mark_line(point=True)
+                .encode(
+                    x=alt.X("Bulan:O", title="Bulan Kedatangan", axis=alt.Axis(labelAngle=-40, labelOverlap=True)),
+                    y=alt.Y("Jumlah:Q", title="Jumlah Booking"),
+                    color=alt.Color("hotel:N", title="Hotel") if "hotel" in monthly_eda.columns else alt.value("#1d4ed8"),
+                    tooltip=grp_cols + ["Jumlah", alt.Tooltip("Rata_ADR:Q", format=".2f")],
+                )
+                .properties(height=270)
+                .interactive()
+            )
+            st.altair_chart(ch_month, use_container_width=True)
+
+        with eda_c3:
+            st.caption("3. Distribusi Lead Time (Status Pembatalan)")
+            lt_bins = eda_df.assign(
+                Status=eda_df["is_canceled"].map({0: "Tidak Cancel (0)", 1: "Canceled (1)"})
+            )
+            ch_lt = style_altair(
+                alt.Chart(lt_bins)
+                .mark_bar(opacity=0.65)
+                .encode(
+                    x=alt.X("lead_time:Q", bin=alt.Bin(maxbins=30), title="Lead Time (hari)"),
+                    y=alt.Y("count():Q", stack=None, title="Frekuensi"),
+                    color=alt.Color("Status:N", title="Status"),
+                    tooltip=["Status:N", alt.Tooltip("count():Q", title="Jumlah Booking")],
+                )
+                .properties(height=270)
+                .interactive()
+            )
+            st.altair_chart(ch_lt, use_container_width=True)
+
+        st.markdown(
+            "**Temuan Utama EDA:** Volume reservasi menunjukkan pola musiman yang jelas (puncak pertengahan tahun, menurun di musim dingin). "
+            "Sebagian besar pemesanan memiliki *lead time* pendek (`0–60` hari), sedangkan proporsi pembatalan relatif lebih tinggi pada pemesanan berjarak jauh sebelum kedatangan."
         )
-        st.altair_chart(ch_lt, use_container_width=True)
     else:
         st.warning("Tidak ada data sesuai filter tahun/hotel yang dipilih.")
 
@@ -1217,21 +1440,26 @@ with tab3:
 # TAB 4: ANALISIS TEORETIS & IMPLEMENTASI KODE
 # ==============================================================================
 with tab4:
-    st.subheader("Analisis Kompleksitas Asimtotik")
+    st.subheader("Analisis Kompleksitas Asimtotik & Ringkasan Eksekutif")
     st.markdown(
         """
-**Perbandingan Kompleksitas Teoritis:**
-- **Binary Search Iteratif:**
-  - *Best Case:* $\\Omega(1)$ (target tepat berada di indeks tengah `mid` pada iterasi pertama).
-  - *Average & Worst Case:* $\\Theta(\\log n)$ & $O(\\log n)$ (maksimal $\\lfloor \\log_2 n \\rfloor + 1$ langkah pembandingan).
-  - *Space Complexity:* **$O(1)$** (hanya memakai variabel indeks `low`, `high`, `mid`).
-- **Binary Search Rekursif:**
-  - Relasi rekurensi: $T(n) = T(n/2) + c \\implies \\Theta(\\log n)$ (berdasarkan *Master Theorem* dengan $a=1, b=2, f(n)=\\Theta(1)$).
-  - *Space Complexity:* **$O(\\log n)$** karena tiap pemanggilan fungsi menambah *stack frame* pada *call stack*.
-- **Kesimpulan Praktis:** Walaupun sama-sama berkelas $O(\\log n)$, **Binary Search Iteratif** lebih cepat secara konstanta waktu dan lebih hemat memori ($O(1)$) dibanding versi Rekursif.
+| Aspek | Binary Search Iteratif | Binary Search Rekursif |
+| :--- | :--- | :--- |
+| **Prinsip Kerja** | Loop `while low <= high`, memperbarui `low` / `high` di tempat | Memanggil ulang fungsi untuk sub-masalah ukuran $\\lfloor n/2 \\rfloor$ |
+| **Relasi / Langkah** | Maks. $\\lfloor \\log_2 n \\rfloor + 1$ iterasi | $T(n) = T(n/2) + c \\implies \\Theta(\\log n)$ (Master Theorem: $a=1, b=2, d=0$) |
+| **Best Case** | $\\Omega(1)$ (target tepat di `mid` awal) | $\\Omega(1)$ (target tepat di pemanggilan ke-1) |
+| **Average & Worst Case** | $\\Theta(\\log n)$ & $O(\\log n)$ | $\\Theta(\\log n)$ & $O(\\log n)$ |
+| **Space Complexity** | **$O(1)$** (konstan) | **$O(\\log n)$** (*call stack* sebanyak kedalaman rekursi) |
+| **Overhead Praktis** | Sangat rendah (hanya lompatan loop) | Lebih tinggi (alokasi *stack frame* & *return* tiap langkah) |
+
+**Ringkasan Eksekutif & Rekomendasi Implementasi:**
+1. **Integritas Data (*Data Hygiene*):** Pipeline cleaning mendeteksi dan menyaring baris anomali (tamu nol, tarif `adr` tidak wajar, durasi menginap nol, serta duplikasi eksak), sehingga eksperimen dijalankan pada data operasional yang valid.
+2. **Validasi Kesamaan Jumlah Langkah:** Untuk seluruh $n$, **jumlah pembandingan Iteratif dan Rekursif identik persis** ($\\le \\lfloor \\log_2 n \\rfloor + 1$).
+3. **Bukti Empiris $O(\\log n)$ & Keunggulan Iteratif:** Kedua versi mencatat percepatan hingga ribuan kali dibanding *Linear Search* $O(n)$, namun **Binary Search Iteratif** lebih cepat secara konstanta waktu dan lebih hemat memori ($O(1)$ vs $O(\\log n)$ *call stack*).
+4. **Rekomendasi Produksi:** Gunakan **Binary Search Iteratif** (beserta `lower_bound_iteratif` dan `upper_bound_iteratif` untuk *range query*) pada sistem backend pencarian reservasi hotel skala produksi.
         """
     )
-    with st.expander("Lihat Kode Inti Iteratif & Rekursif"):
+    with st.expander("Lihat Kode Inti Iteratif, Rekursif & Range Search"):
         st.code(
             '''def binary_search_iteratif(arr, target):
     low, high = 0, len(arr) - 1
@@ -1253,6 +1481,26 @@ def binary_search_rekursif(arr, low, high, target):
         return mid
     elif arr[mid] < target:
         return binary_search_rekursif(arr, mid + 1, high, target)
-    return binary_search_rekursif(arr, low, mid - 1, target)''',
+    return binary_search_rekursif(arr, low, mid - 1, target)
+
+def lower_bound_iteratif(arr, target):
+    low, high = 0, len(arr)
+    while low < high:
+        mid = (low + high) // 2
+        if arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+def upper_bound_iteratif(arr, target):
+    low, high = 0, len(arr)
+    while low < high:
+        mid = (low + high) // 2
+        if arr[mid] <= target:
+            low = mid + 1
+        else:
+            high = mid
+    return low''',
             language="python",
         )
