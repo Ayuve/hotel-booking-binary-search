@@ -415,9 +415,9 @@ def cari_rentang_iteratif_counted(
 
 
 def _bench_stats_ns(
-    fn: Callable[[], object], batches: int = 10, inner_repeats: int = 250
+    fn: Callable[[], object], batches: int = 15, inner_repeats: int = 300
 ) -> Tuple[float, float, float]:
-    for _ in range(20):
+    for _ in range(30):
         fn()
     samples: List[float] = []
     for _ in range(batches):
@@ -768,6 +768,20 @@ st.caption(
     "Evaluasi teoretis dan empiris efisiensi waktu serta kompleksitas ruang pada dataset reservasi hotel historis."
 )
 
+with st.expander("Panduan Singkat & Penjelasan Istilah (Untuk Pembaca Umum)", expanded=False):
+    st.markdown(
+        """
+- **Apa itu Binary Search?** Metode pencarian pada data yang sudah diurutkan dengan cara membelah daftar menjadi dua bagian secara berulang, sehingga mampu mencari di antara puluhan ribu data hanya dalam belasan langkah.
+- **Iteratif vs Rekursif:** Versi **Iteratif** menggunakan pengulangan biasa (`while`) yang hemat memori, sedangkan versi **Rekursif** memanggil fungsinya sendiri berulang kali sehingga membutuhkan memori tumpukan tambahan.
+- **Penjelasan Istilah & Satuan:**
+  - **`µs` (mikrodetik):** sepersejuta detik (`1.000 µs = 1 milidetik`). Semakin kecil angkanya, semakin cepat pencarian berjalan.
+  - **`ADR` (*Average Daily Rate*):** rata-rata tarif kamar hotel per malam.
+  - **`Lead Time`:** selisih hari antara tanggal pemesanan dan tanggal tamu datang (*check-in*).
+  - **Retensi Cleaning:** persentase baris data yang valid dan bersih setelah data tidak wajar serta duplikat disaring.
+  - **Pita IQR (*Interquartile Range*):** area bayangan pada grafik yang menunjukkan kestabilan waktu eksekusi antar percobaan.
+        """
+    )
+
 
 @st.cache_data(show_spinner="Memuat, membersihkan, dan mengurutkan dataset...")
 def load_and_process(file_bytes: Optional[bytes], local_path: str):
@@ -834,6 +848,10 @@ tab1, tab2, tab3, tab4 = st.tabs(
 # ==============================================================================
 with tab1:
     st.subheader("Simulasi Pencarian Booking & Visualisasi Langkah Binary Search")
+    st.caption(
+        "Pilih salah satu skenario contoh atau atur kriteria pencarian sendiri, lalu klik jalankan untuk melihat "
+        "bagaimana Binary Search memangkas ruang pencarian setengah bagian pada setiap langkah."
+    )
 
     # Preset skenario cepat
     p_col1, p_col2, p_col3, p_col4 = st.columns(4)
@@ -975,7 +993,8 @@ with tab1:
         m3.metric("Waktu Rekursif (Range)", f"{res['dt_rec_ns'] / 1000:.3f} µs")
         m4.metric("Langkah Exact / Range", f"{res['comps_single']} / {res['range_comps']} cmp")
 
-        st.markdown("#### Simulator Langkah Binary Search (Play / Step / Call Stack)")
+        st.markdown("#### Simulator Langkah Binary Search (Putar / Langkah / Call Stack)")
+        st.caption("Area berwarna hijau pada bilah adalah sisa data yang masih diperiksa; di setiap langkah, separuh bagian yang tidak sesuai langsung dibuang.")
         render_step_visualizer(res["trace_steps"], res["total_n"], res["target"], res["key_lbl"])
 
         hasil = res["hasil_df"]
@@ -1052,7 +1071,11 @@ with tab2:
     st.subheader("Benchmark Interaktif (Hover Grafik, Pilih Kurva & Simulasi Skala Besar)")
 
     # Kalkulator skala interaktif langsung (selalu aktif tanpa harus tunggu benchmark)
-    with st.expander("Kalkulator Perbandingan Langkah Teoretis: Binary Search O(log n) vs Linear Search O(n)", expanded=True):
+    with st.expander("Kalkulator Perbandingan Langkah Teoretis: Binary Search vs Linear Search", expanded=True):
+        st.caption(
+            "Geser ukuran data untuk membandingkan berapa kali maksimal sistem harus mengecek data "
+            "jika mencari satu per satu (Linear Search) dibanding membelah dua berulang (Binary Search)."
+        )
         n_sim = st.select_slider(
             "Geser Ukuran Data (n baris)",
             options=[100, 1_000, 10_000, 86_637, 100_000, 1_000_000, 10_000_000, 100_000_000],
@@ -1066,52 +1089,57 @@ with tab2:
         k3.metric("Rasio Penghematan Langkah", f"{n_sim / bin_steps:,.0f}x lebih sedikit")
 
     b_col1, b_col2 = st.columns([2, 1])
-    kunci_bench = b_col1.selectbox("Pilih Kunci Uji Benchmark", ["arrival_date_int", "lead_time"])
-    batches = b_col2.number_input("Jumlah Batch Median/IQR", min_value=5, max_value=20, value=15, step=1)
+    kunci_tampil = b_col1.selectbox(
+        "Kunci untuk Grafik 2, Eksplorasi Kustom & Analisis Utama",
+        ["arrival_date_int", "lead_time"],
+        help="Benchmark otomatis menguji kedua kunci sekaligus (arrival_date_int dan lead_time) sesuai notebook.",
+    )
+    batches = b_col2.number_input("Jumlah Batch Pengujian (Median/IQR)", min_value=5, max_value=20, value=15, step=1)
 
     if st.button("Jalankan Benchmark Multi-Ukuran n", type="primary"):
-        target_arr = arr_dates if kunci_bench == "arrival_date_int" else arr_leads
-        with st.spinner("Mengukur waktu eksekusi, pita IQR, memori puncak, dan kurva O(log n)..."):
-            df_bench = run_benchmark(target_arr, key_name=kunci_bench, batches=int(batches), inner_repeats=300)
-        st.session_state["df_bench"] = df_bench
-        st.session_state["kunci_bench"] = kunci_bench
+        with st.spinner("Mengukur kecepatan & memori pada kunci arrival_date_int dan lead_time (15 batch x 300 repetisi)..."):
+            df_bench_date = run_benchmark(arr_dates, key_name="arrival_date_int", batches=int(batches), inner_repeats=300)
+            df_bench_lead = run_benchmark(arr_leads, key_name="lead_time", batches=int(batches), inner_repeats=300)
+        st.session_state["df_bench_date"] = df_bench_date
+        st.session_state["df_bench_lead"] = df_bench_lead
 
-    if "df_bench" in st.session_state:
-        df_b = st.session_state["df_bench"].copy()
-        k_lbl = st.session_state["kunci_bench"]
+    if "df_bench_date" in st.session_state and "df_bench_lead" in st.session_state:
+        df_date_b = st.session_state["df_bench_date"].copy()
+        df_lead_b = st.session_state["df_bench_lead"].copy()
+        df_b = df_date_b if kunci_tampil == "arrival_date_int" else df_lead_b
+        k_lbl = kunci_tampil
+
         s_it, b_it, r2_it, pred_it = r2_log_fit(df_b["n"], df_b["Worst_It_ns"])
         s_rec, b_rec, r2_rec, pred_rec = r2_log_fit(df_b["n"], df_b["Worst_Rec_ns"])
 
         r_col1, r_col2, r_col3 = st.columns(3)
-        r_col1.metric("Fit O(log2 n) Iteratif", f"R² = {r2_it:.4f}", f"T(n) = {s_it:.3f}*log2(n) + {b_it:.3f} µs", delta_color="off")
-        r_col2.metric("Fit O(log2 n) Rekursif", f"R² = {r2_rec:.4f}", f"T(n) = {s_rec:.3f}*log2(n) + {b_rec:.3f} µs", delta_color="off")
+        r_col1.metric("Kesesuaian Kurva Iteratif (R²)", f"{r2_it:.4f}", f"T(n) = {s_it:.3f}*log2(n) + {b_it:.3f} µs", delta_color="off")
+        r_col2.metric("Kesesuaian Kurva Rekursif (R²)", f"{r2_rec:.4f}", f"T(n) = {s_rec:.3f}*log2(n) + {b_rec:.3f} µs", delta_color="off")
         max_spd = df_b["Speedup_It_vs_Linear"].iloc[-1]
-        r_col3.metric(f"Speedup vs Linear (n={df_b['n'].iloc[-1]:,})", f"{max_spd:,.1f}x lebih cepat")
+        r_col3.metric(f"Percepatan vs Pencarian Biasa (n={df_b['n'].iloc[-1]:,})", f"{max_spd:,.1f}x lebih cepat")
 
-        # --- GRAFIK 1 (Selaras ipynb): Best vs Worst (Pita IQR) & Average vs Range ---
-        st.markdown(f"**Grafik 1 — Perbandingan Best, Average, Worst (Median & Pita IQR Q25–Q75) & Range Search (`{k_lbl}`)**")
+        # --- GRAFIK 1 (100% selaras ipynb): Kiri = arrival_date_int (Best/Worst+IQR), Kanan = lead_time (Average/Range) ---
+        st.markdown("**Grafik 1 — Perbandingan Kecepatan Skenario Lengkap (Kiri: Tanggal Kedatangan, Kanan: Lead Time)**")
         g1_col1, g1_col2 = st.columns(2)
 
         with g1_col1:
-            st.caption("Best Case vs Worst Case (Median & Pita IQR)")
+            st.caption("Best Case vs Worst Case — Median & Pita Kestabilan IQR (`arrival_date_int`)")
             iqr_it = pd.DataFrame({
-                "n": df_b["n"],
-                "q25": df_b["Worst_It_Q25_ns"] / 1000.0,
-                "q75": df_b["Worst_It_Q75_ns"] / 1000.0,
-                "Seri": "IQR Worst Iteratif",
+                "n": df_date_b["n"],
+                "q25": df_date_b["Worst_It_Q25_ns"] / 1000.0,
+                "q75": df_date_b["Worst_It_Q75_ns"] / 1000.0,
             })
             iqr_rec = pd.DataFrame({
-                "n": df_b["n"],
-                "q25": df_b["Worst_Rec_Q25_ns"] / 1000.0,
-                "q75": df_b["Worst_Rec_Q75_ns"] / 1000.0,
-                "Seri": "IQR Worst Rekursif",
+                "n": df_date_b["n"],
+                "q25": df_date_b["Worst_Rec_Q25_ns"] / 1000.0,
+                "q75": df_date_b["Worst_Rec_Q75_ns"] / 1000.0,
             })
             line_bw = pd.DataFrame({
-                "n": df_b["n"],
-                "Best Iteratif": (df_b["Best_It_ns"] / 1000.0).round(4),
-                "Best Rekursif": (df_b["Best_Rec_ns"] / 1000.0).round(4),
-                "Worst Iteratif (Median)": (df_b["Worst_It_ns"] / 1000.0).round(4),
-                "Worst Rekursif (Median)": (df_b["Worst_Rec_ns"] / 1000.0).round(4),
+                "n": df_date_b["n"],
+                "Best Iteratif": (df_date_b["Best_It_ns"] / 1000.0).round(4),
+                "Best Rekursif": (df_date_b["Best_Rec_ns"] / 1000.0).round(4),
+                "Worst Iteratif (Median)": (df_date_b["Worst_It_ns"] / 1000.0).round(4),
+                "Worst Rekursif (Median)": (df_date_b["Worst_Rec_ns"] / 1000.0).round(4),
             }).melt(id_vars=["n"], var_name="Kurva", value_name="Waktu_us")
 
             band_it = alt.Chart(iqr_it).mark_area(opacity=0.18, color="#0f766e").encode(
@@ -1125,8 +1153,8 @@ with tab2:
                 y2="q75:Q",
             )
             lines_bw = alt.Chart(line_bw).mark_line(point=True).encode(
-                x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (skala log)"),
-                y=alt.Y("Waktu_us:Q", title="Running Time (µs)"),
+                x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Jumlah Data n (skala log)"),
+                y=alt.Y("Waktu_us:Q", title="Waktu Eksekusi (µs)"),
                 color=alt.Color(
                     "Kurva:N",
                     scale=alt.Scale(
@@ -1142,22 +1170,23 @@ with tab2:
                 tooltip=[alt.Tooltip("n:Q", format=","), "Kurva:N", alt.Tooltip("Waktu_us:Q", title="Waktu (µs)", format=".4f")],
             )
             st.altair_chart(style_altair(alt.layer(band_it, band_rec, lines_bw).properties(height=300).interactive()), use_container_width=True)
+            st.caption("Cara membaca: Garis putus-putus (Best Case) datar karena target langsung ditemukan di tengah. Garis tegas (Worst Case) naik sangat landai; area bayangan (IQR) menunjukkan seberapa stabil waktu antar pengujian.")
 
         with g1_col2:
-            st.caption("Average Case & Range Search")
+            st.caption("Average Case & Pencarian Rentang (`lead_time`)")
             line_ar = pd.DataFrame({
-                "n": df_b["n"],
-                "Average Iteratif": (df_b["Avg_It_ns"] / 1000.0).round(4),
-                "Average Rekursif": (df_b["Avg_Rec_ns"] / 1000.0).round(4),
-                "Range Search Iteratif": (df_b["Range_It_ns"] / 1000.0).round(4),
-                "Range Search Rekursif": (df_b["Range_Rec_ns"] / 1000.0).round(4),
+                "n": df_lead_b["n"],
+                "Average Iteratif": (df_lead_b["Avg_It_ns"] / 1000.0).round(4),
+                "Average Rekursif": (df_lead_b["Avg_Rec_ns"] / 1000.0).round(4),
+                "Range Search Iteratif": (df_lead_b["Range_It_ns"] / 1000.0).round(4),
+                "Range Search Rekursif": (df_lead_b["Range_Rec_ns"] / 1000.0).round(4),
             }).melt(id_vars=["n"], var_name="Kurva", value_name="Waktu_us")
             ch_ar = style_altair(
                 alt.Chart(line_ar)
                 .mark_line(point=True)
                 .encode(
-                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (skala log)"),
-                    y=alt.Y("Waktu_us:Q", title="Running Time (µs)"),
+                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Jumlah Data n (skala log)"),
+                    y=alt.Y("Waktu_us:Q", title="Waktu Eksekusi (µs)"),
                     color=alt.Color(
                         "Kurva:N",
                         scale=alt.Scale(
@@ -1176,13 +1205,14 @@ with tab2:
                 .interactive()
             )
             st.altair_chart(ch_ar, use_container_width=True)
+            st.caption("Cara membaca: Menguji pencarian acak dan pencarian rentang nilai. Kurva Iteratif cenderung lebih rendah (lebih cepat) daripada Rekursif.")
 
         # --- GRAFIK 2 (Selaras ipynb): Verifikasi O(log n) R^2, vs Linear O(n), & Memori ---
-        st.markdown(f"**Grafik 2 — Verifikasi Empiris Kurva O(log n), Perbandingan vs Linear O(n), & Memori Puncak (`{k_lbl}`)**")
+        st.markdown(f"**Grafik 2 — Pembuktian Efisiensi Waktu, Perbandingan vs Pencarian Biasa, & Pemakaian Memori (`{k_lbl}`)**")
         g2_col1, g2_col2, g2_col3 = st.columns(3)
 
         with g2_col1:
-            st.caption(f"Verifikasi Kurva O(log n) (R² It={r2_it:.3f}, Rec={r2_rec:.3f})")
+            st.caption(f"Bukti Kurva Logaritmik (R² It={r2_it:.3f}, Rec={r2_rec:.3f})")
             fit_emp = pd.DataFrame({
                 "n": df_b["n"],
                 "Empiris Iteratif": (df_b["Worst_It_ns"] / 1000.0).round(4),
@@ -1195,8 +1225,8 @@ with tab2:
             }).melt(id_vars=["n"], var_name="Seri", value_name="Waktu_us")
 
             pts = alt.Chart(fit_emp).mark_point(filled=True, size=55).encode(
-                x=alt.X("n:Q", title="Ukuran Input n"),
-                y=alt.Y("Waktu_us:Q", title="Running Time (µs)"),
+                x=alt.X("n:Q", title="Jumlah Data n"),
+                y=alt.Y("Waktu_us:Q", title="Waktu Eksekusi (µs)"),
                 color=alt.Color(
                     "Seri:N",
                     scale=alt.Scale(
@@ -1213,9 +1243,10 @@ with tab2:
                 tooltip=[alt.Tooltip("n:Q", format=","), "Seri:N", alt.Tooltip("Waktu_us:Q", title="Prediksi (µs)", format=".4f")],
             )
             st.altair_chart(style_altair(alt.layer(pts, lns).properties(height=275).interactive()), use_container_width=True)
+            st.caption("Cara membaca: Titik adalah hasil ukur nyata dan garis adalah model teori logaritmik. Makin dekat titik ke garis, makin sesuai dengan teori O(log n).")
 
         with g2_col2:
-            st.caption("Binary Search O(log n) vs Linear Search O(n) (Log-Log)")
+            st.caption("Binary Search O(log n) vs Pencarian Biasa O(n)")
             vs_df = pd.DataFrame({
                 "n": df_b["n"],
                 "Linear Search O(n)": (df_b["Linear_Last_ns"] / 1000.0).round(4),
@@ -1226,8 +1257,8 @@ with tab2:
                 alt.Chart(vs_df)
                 .mark_line(point=True)
                 .encode(
-                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (log)"),
-                    y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log"), title="Running Time (µs, log)"),
+                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Jumlah Data n (log)"),
+                    y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log"), title="Waktu Eksekusi (µs, log)"),
                     color=alt.Color(
                         "Algoritma:N",
                         scale=alt.Scale(
@@ -1241,6 +1272,7 @@ with tab2:
                 .interactive()
             )
             st.altair_chart(ch_vs, use_container_width=True)
+            st.caption("Cara membaca: Pencarian biasa satu-per-satu (abu-abu) melonjak tajam saat data membesar, sedangkan Binary Search tetap jauh di bawah.")
 
         with g2_col3:
             st.caption("Pemakaian Memori Puncak (tracemalloc)")
@@ -1253,8 +1285,8 @@ with tab2:
                 alt.Chart(mem_df)
                 .mark_line(point=True)
                 .encode(
-                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Ukuran Input n (log)"),
-                    y=alt.Y("Bytes:Q", title="Peak Traced Memory (Bytes)"),
+                    x=alt.X("n:Q", scale=alt.Scale(type="log"), title="Jumlah Data n (log)"),
+                    y=alt.Y("Bytes:Q", title="Memori Puncak (Bytes)"),
                     color=alt.Color(
                         "Versi:N",
                         scale=alt.Scale(domain=["Iteratif O(1)", "Rekursif O(log n)"], range=["#0f766e", "#dc2626"]),
@@ -1265,6 +1297,7 @@ with tab2:
                 .interactive()
             )
             st.altair_chart(ch_mem, use_container_width=True)
+            st.caption("Cara membaca: Memori Iteratif mendatar konstan, sedangkan Rekursif terus naik karena menumpuk pemanggilan fungsi.")
 
         with st.expander("Eksplorasi Kurva Waktu Kustom & Perbandingan Fleksibel"):
             opt_c1, opt_c2 = st.columns([3, 1])
@@ -1298,8 +1331,8 @@ with tab2:
                     alt.Chart(melted)
                     .mark_line(point=True)
                     .encode(
-                        x=alt.X("n:Q", scale=alt.Scale(type=skala_x), title=f"Ukuran Input n ({skala_x})"),
-                        y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log" if "Linear O(n)" in kurva_pilihan else "linear"), title="Running Time (µs)"),
+                        x=alt.X("n:Q", scale=alt.Scale(type=skala_x), title=f"Jumlah Data n ({skala_x})"),
+                        y=alt.Y("Waktu_us:Q", scale=alt.Scale(type="log" if "Linear O(n)" in kurva_pilihan else "linear"), title="Waktu Eksekusi (µs)"),
                         color=alt.Color("Algoritma:N"),
                         tooltip=[
                             alt.Tooltip("n:Q", format=","),
@@ -1314,7 +1347,7 @@ with tab2:
                 )
                 st.altair_chart(chart_time, use_container_width=True)
 
-        # Analisis Empiris Dinamis (selaras dengan pembahasan di ipynb)
+        # Analisis Empiris Dinamis (selaras dengan pembahasan di ipynb + mudah dipahami)
         n_max = int(df_b["n"].iloc[-1])
         cmp_max = int(df_b["Comps_Worst_Iter"].iloc[-1])
         w_it_max = float(df_b["Worst_It_ns"].iloc[-1]) / 1000.0
@@ -1328,23 +1361,26 @@ with tab2:
         st.markdown("**Ringkasan Analisis Empiris Hasil Benchmark**")
         st.markdown(
             f"""
-1. **Jumlah Langkah Perbandingan Identik:** Pada setiap ukuran $n$, Iteratif dan Rekursif melakukan jumlah pembandingan yang persis sama (`1` langkah pada $n=1$ hingga **`{cmp_max}` langkah** pada $n={n_max:,}$, sesuai batas teoritis $\\lfloor \\log_2 n \\rfloor + 1$).
-2. **Iteratif Unggul di *Worst Case* & *Range Search*:** Pada $n={n_max:,}$, **Iteratif** mencatat *Worst Case* `{w_it_max:.2f} µs` dan *Range Search* `{rg_it_max:.2f} µs`, lebih cepat dibanding **Rekursif** (`{w_rec_max:.2f} µs` dan `{rg_rec_max:.2f} µs`) karena bebas *overhead* alokasi *call stack frame* dan *return* berulang.
-3. **Verifikasi Kurva $O(\\log n)$ vs Linear $O(n)$:** Pencocokan regresi terhadap $\\log_2(n)$ menghasilkan $R^2 = {r2_it:.4f}$ (Iteratif) dan $R^2 = {r2_rec:.4f}$ (Rekursif), dengan percepatan **`{max_spd:,.1f}x`** dibanding *Linear Search* (`{lin_max:,.1f} µs` pada $n={n_max:,}$).
-4. **Bukti Empiris *Space Complexity* (`tracemalloc`):** Memori puncak **Iteratif** bertahan pada **`{mem_it_max}` bytes** ($O(1)$ konstan), sedangkan **Rekursif** meningkat mengikuti kedalaman rekursi hingga **`{mem_rec_max}` bytes** ($O(\\log n)$).
+1. **Jumlah Langkah Perbandingan Identik:** Pada setiap ukuran $n$, Iteratif dan Rekursif melakukan jumlah tebakan yang persis sama (`1` langkah pada $n=1$ hingga **`{cmp_max}` langkah** pada $n={n_max:,}$, sesuai batas teori $\\lfloor \\log_2 n \\rfloor + 1$).
+2. **Iteratif Unggul di *Worst Case* & *Range Search*:** Pada $n={n_max:,}$, **Iteratif** mencatat *Worst Case* `{w_it_max:.2f} µs` dan *Range Search* `{rg_it_max:.2f} µs`, lebih cepat daripada **Rekursif** (`{w_rec_max:.2f} µs` dan `{rg_rec_max:.2f} µs`) karena tidak perlu membuat tumpukan pemanggilan fungsi berulang (*call stack*).
+3. **Verifikasi Kurva $O(\\log n)$ vs Linear $O(n)$:** Pencocokan regresi terhadap $\\log_2(n)$ menghasilkan $R^2 = {r2_it:.4f}$ (Iteratif) dan $R^2 = {r2_rec:.4f}$ (Rekursif), dengan kecepatan **`{max_spd:,.1f}x` lebih singkat** dibanding pencarian biasa (`{lin_max:,.1f} µs` pada $n={n_max:,}$).
+4. **Bukti Pemakaian Memori (`tracemalloc`):** Memori puncak **Iteratif** berhenti tetap pada **`{mem_it_max}` bytes** ($O(1)$ konstan), sedangkan **Rekursif** bertambah mengikuti kedalaman pemanggilan hingga **`{mem_rec_max}` bytes** ($O(\\log n)$).
             """
         )
 
-        with st.expander("Lihat Tabel Hasil Benchmark Lengkap & Unduh CSV"):
-            st.dataframe(df_b, use_container_width=True)
+        with st.expander("Lihat Tabel Hasil Benchmark Lengkap (`arrival_date_int` & `lead_time`) & Unduh CSV"):
+            st.markdown("**Hasil Benchmark: `arrival_date_int`**")
+            st.dataframe(df_date_b, use_container_width=True)
+            st.markdown("**Hasil Benchmark: `lead_time`**")
+            st.dataframe(df_lead_b, use_container_width=True)
             st.download_button(
-                "Unduh Hasil Benchmark (CSV)",
+                f"Unduh Tabel Benchmark ({k_lbl}) CSV",
                 data=df_b.to_csv(index=False).encode("utf-8"),
                 file_name=f"benchmark_binary_search_{k_lbl}.csv",
                 mime="text/csv",
             )
     else:
-        st.info("Klik tombol **Jalankan Benchmark Multi-Ukuran n** untuk melihat Grafik 1, Grafik 2, analisis empiris, dan tabel lengkap.")
+        st.info("Klik tombol **Jalankan Benchmark Multi-Ukuran n** untuk melihat seluruh Grafik 1, Grafik 2, analisis empiris, dan tabel lengkap.")
 
 # ==============================================================================
 # TAB 3: AUDIT DATA CLEANING & EDA INTERAKTIF
@@ -1381,8 +1417,9 @@ with tab3:
 
         with eda_c2:
             st.caption("2. Volume Booking per Bulan Kedatangan")
+            split_hotel = st.checkbox("Pisahkan garis per Jenis Hotel", value=False, key="eda_split_hotel")
             eda_ym = eda_df.assign(Bulan=eda_df["arrival_date"].str.slice(0, 7))
-            grp_cols = ["Bulan", "hotel"] if "hotel" in eda_ym.columns else ["Bulan"]
+            grp_cols = ["Bulan", "hotel"] if (split_hotel and "hotel" in eda_ym.columns) else ["Bulan"]
             monthly_eda = eda_ym.groupby(grp_cols, as_index=False).agg(Jumlah=("adr", "count"), Rata_ADR=("adr", "mean"))
             ch_month = style_altair(
                 alt.Chart(monthly_eda)
@@ -1390,10 +1427,10 @@ with tab3:
                 .encode(
                     x=alt.X("Bulan:O", title="Bulan Kedatangan", axis=alt.Axis(labelAngle=-40, labelOverlap=True)),
                     y=alt.Y("Jumlah:Q", title="Jumlah Booking"),
-                    color=alt.Color("hotel:N", title="Hotel") if "hotel" in monthly_eda.columns else alt.value("#1d4ed8"),
+                    color=alt.Color("hotel:N", title="Hotel") if len(grp_cols) == 2 else alt.value("#1d4ed8"),
                     tooltip=grp_cols + ["Jumlah", alt.Tooltip("Rata_ADR:Q", format=".2f")],
                 )
-                .properties(height=270)
+                .properties(height=240)
                 .interactive()
             )
             st.altair_chart(ch_month, use_container_width=True)
@@ -1418,8 +1455,9 @@ with tab3:
             st.altair_chart(ch_lt, use_container_width=True)
 
         st.markdown(
-            "**Temuan Utama EDA:** Volume reservasi menunjukkan pola musiman yang jelas (puncak pertengahan tahun, menurun di musim dingin). "
-            "Sebagian besar pemesanan memiliki *lead time* pendek (`0–60` hari), sedangkan proporsi pembatalan relatif lebih tinggi pada pemesanan berjarak jauh sebelum kedatangan."
+            "**Temuan Utama Pembersihan & Eksplorasi Data:**\n"
+            "- **Mengapa data dibersihkan?** Agar pengujian algoritma hanya memakai catatan reservasi yang nyata, sistem menyaring baris tanpa tamu, durasi menginap 0 malam, tarif tidak wajar (`adr < 0` atau `> 5000`), serta duplikasi eksak.\n"
+            "- **Pola Musiman & Pembatalan:** Volume pemesanan memuncak pada pertengahan tahun (Mei–Agustus) dan menurun pada musim dingin (November–Januari). Sebagian besar tamu memesan dengan jarak pendek (`0–60` hari), sedangkan proporsi pembatalan cenderung meningkat pada pemesanan jauh hari."
         )
     else:
         st.warning("Tidak ada data sesuai filter tahun/hotel yang dipilih.")
@@ -1441,6 +1479,11 @@ with tab3:
 # ==============================================================================
 with tab4:
     st.subheader("Analisis Kompleksitas Asimtotik & Ringkasan Eksekutif")
+    st.info(
+        "Kesimpulan Singkat untuk Pembaca Umum: Jika data sudah diurutkan terlebih dahulu, gunakan "
+        "Binary Search Iteratif karena jumlah langkah tebakannya sama sedikitnya dengan Rekursif, "
+        "namun waktu eksekusinya lebih cepat dan pemakaian memorinya selalu tetap."
+    )
     st.markdown(
         """
 | Aspek | Binary Search Iteratif | Binary Search Rekursif |
