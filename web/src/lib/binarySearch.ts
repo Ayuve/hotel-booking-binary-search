@@ -177,3 +177,62 @@ export function binarySearchTrace(
 
   return steps;
 }
+
+export function boundSearchTrace(
+  arr: number[],
+  target: number,
+  boundType: "lower" | "upper",
+  formatVal: (v: number) => string = String
+): TraceStep[] {
+  const steps: TraceStep[] = [];
+  let low = 0;
+  let high = arr.length;
+  let stepNo = 1;
+
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    const val = arr[mid];
+    const activeLen = high - low;
+    const goRight = boundType === "lower" ? val < target : val <= target;
+    const cmpSymbol = boundType === "lower" ? "<" : "<=";
+    const status: TraceStep["status"] = goRight ? "RIGHT" : "LEFT";
+    const note = goRight
+      ? `arr[${mid}] (${formatVal(val)}) ${cmpSymbol} ${formatVal(target)} -> Geser batas kiri: low = ${mid + 1}`
+      : `arr[${mid}] (${formatVal(val)}) ${boundType === "lower" ? ">=" : ">"} ${formatVal(target)} -> Geser batas kanan: high = ${mid}`;
+
+    steps.push({
+      step: stepNo,
+      low,
+      mid,
+      high: Math.min(high, arr.length - 1),
+      lowVal: arr[low] ?? null,
+      midVal: val,
+      highVal: arr[Math.min(high, arr.length - 1)] ?? null,
+      activeLen,
+      status,
+      note,
+    });
+
+    if (goRight) low = mid + 1;
+    else high = mid;
+    stepNo += 1;
+  }
+
+  steps.push({
+    step: stepNo,
+    low,
+    mid: Math.min(low, arr.length - 1),
+    high: low,
+    lowVal: arr[low] ?? null,
+    midVal: arr[low] ?? null,
+    highVal: arr[low] ?? null,
+    activeLen: 0,
+    status: "FOUND",
+    note:
+      boundType === "lower"
+        ? `Batas awal (lower_bound) terkunci di indeks ${low.toLocaleString("id-ID")}.`
+        : `Batas akhir (upper_bound) terkunci di indeks ${low.toLocaleString("id-ID")}.`,
+  });
+
+  return steps;
+}
