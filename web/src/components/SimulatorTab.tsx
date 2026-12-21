@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  BarController,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
@@ -20,7 +21,7 @@ import {
 } from "@/lib/binarySearch";
 import type { AnalysisData, BookingsPayload, CompactBookingTuple, TraceStep } from "@/lib/types";
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
+ChartJS.register(BarController, CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 interface Props {
   analysis: AnalysisData;

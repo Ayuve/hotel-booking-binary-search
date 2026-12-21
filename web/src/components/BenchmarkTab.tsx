@@ -2,21 +2,27 @@
 
 import React, { useState } from "react";
 import {
+  BarController,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
   Filler,
   Legend,
   LinearScale,
+  LineController,
   LineElement,
   LogarithmicScale,
   PointElement,
+  ScatterController,
   Tooltip,
 } from "chart.js";
 import { Bar, Chart, Line } from "react-chartjs-2";
 import type { AnalysisData } from "@/lib/types";
 
 ChartJS.register(
+  BarController,
+  LineController,
+  ScatterController,
   CategoryScale,
   LinearScale,
   LogarithmicScale,
