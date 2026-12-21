@@ -33,7 +33,7 @@ Sebelum diuji, data mentah melewati **6 tahap pembersihan terukur** untuk menghi
 **Penanganan Missing Values & Rekayasa Fitur:**
 - Kolom dengan nilai hilang pada data mentah: `company` (`112.593` / `94,31%`), `agent` (`16.340` / `13,69%`), `country` (`488` / `0,41%`), dan `children` (`4` / `0,003%`). Nilai `children`, `agent`, `company` diimputasi dengan `0` (disertai indikator `is_via_agent`), dan `country` diisi `'Unknown'`.
 - Fitur tambahan yang dibentuk: `arrival_date` (`YYYY-MM-DD`), `arrival_date_int` (`YYYYMMDD` bertipe integer untuk perbandingan cepat), `total_guests`, `total_nights`, dan `est_revenue` (`adr × total_nights`).
-- **Waktu Pra-pemrosesan Sorting (`mergesort`):** `121,40 ms` untuk `arrival_date_int` dan `144,08 ms` untuk `lead_time`.
+- **Waktu Pra-pemrosesan Sorting (`mergesort`):** `59,00 ms` untuk `arrival_date_int` dan `57,14 ms` untuk `lead_time`.
 
 ![Audit Data Cleaning dan EDA](assets/grafik_0_eda_dan_cleaning.png)
 
@@ -77,26 +77,26 @@ Pengukuran dilakukan pada **12 titik ukuran input** ($n = 1$ hingga penuh $n = 8
 
 ### C. Tabel Hasil Benchmark (Kunci: `arrival_date_int`)
 
-| $n$ | Perbandingan (Iter = Rec) | Best Iter (ns) | Best Rec (ns) | Worst Iter (ns) | Worst Rec (ns) | Range Iter (ns) | Range Rec (ns) | Linear Search (ns) | Speedup vs Linear | Mem Iter (B) | Mem Rec (B) |
-| ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 426,0 | 194,3 | 246,3 | 262,0 | 441,0 | 510,0 | 286,7 | 1,16× | 80 | 80 |
-| 10 | 3 | 190,3 | 182,7 | 433,7 | 542,3 | 1.309,0 | 1.715,3 | 460,0 | 1,06× | 80 | 80 |
-| 50 | 5 | 272,3 | 247,0 | 836,3 | 1.025,3 | 1.758,0 | 2.271,3 | 520,0 | 0,62× | 80 | 80 |
-| 100 | 6 | 286,0 | 274,0 | 1.191,7 | 1.491,7 | 2.109,7 | 2.181,3 | 4.766,7 | 4,00× | 80 | 80 |
-| 500 | 8 | 366,0 | 314,3 | 1.350,3 | 1.643,7 | 2.856,7 | 3.705,7 | 37.473,3 | 27,75× | 96 | 96 |
-| 1.000 | 9 | 375,3 | 328,7 | 1.495,7 | 2.455,3 | 3.153,0 | 3.551,0 | 97.773,3 | 65,37× | 128 | 160 |
-| 5.000 | 12 | 361,7 | 349,0 | 2.048,0 | 2.204,7 | 4.541,3 | 6.337,0 | 915.753,3 | 447,15× | 160 | 352 |
-| 10.000 | 13 | 389,3 | 443,7 | 3.721,3 | 5.495,7 | 6.571,7 | 7.012,0 | 1.503.826,7 | 404,11× | 160 | 416 |
-| 25.000 | 14 | 481,0 | 446,7 | 3.122,0 | 3.806,7 | 7.554,0 | 8.202,7 | 3.451.440,0 | 1.105,52× | 160 | 480 |
-| 50.000 | 15 | 281,7 | 246,0 | 2.121,0 | 3.204,7 | 5.757,3 | 5.807,7 | 6.776.093,3 | 3.194,76× | 160 | 544 |
-| 80.000 | 16 | 558,0 | 245,0 | 2.307,3 | 3.266,0 | 6.426,3 | 8.693,0 | 12.111.880,0 | 5.249,30× | 160 | 608 |
-| 86.637 | 16 | 419,3 | 358,0 | 3.261,0 | 4.491,3 | 6.903,3 | 10.082,0 | 12.249.000,0 | **3.756,21×** | **160** | **608** |
+| $n$ | Perbandingan (Iter = Rec) | Best Iter (ns) | Best Rec (ns) | Worst Iter (ns) | Worst Rec (ns) | Linear Search (ns) | Speedup vs Linear | Mem Iter (B) | Mem Rec (B) |
+| ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 236,8 | 213,9 | 299,4 | 302,5 | 363,8 | 1,22× | 88 | 88 |
+| 10 | 3 | 231,6 | 212,8 | 600,0 | 654,0 | 317,2 | 0,53× | 88 | 88 |
+| 50 | 5 | 231,5 | 212,6 | 924,8 | 1.071,9 | 321,9 | 0,35× | 88 | 88 |
+| 100 | 6 | 231,9 | 211,9 | 1.125,6 | 1.291,5 | 3.921,6 | 3,48× | 88 | 88 |
+| 500 | 8 | 283,8 | 235,9 | 1.491,7 | 1.629,8 | 34.598,8 | 23,19× | 104 | 104 |
+| 1.000 | 9 | 291,3 | 246,6 | 1.820,9 | 3.095,2 | 141.347,6 | 77,62× | 136 | 168 |
+| 5.000 | 12 | 607,1 | 526,7 | 3.252,6 | 4.284,1 | 811.317,1 | 249,44× | 168 | 360 |
+| 10.000 | 13 | 536,8 | 475,5 | 3.563,4 | 5.192,3 | 1.677.460,6 | 470,74× | 168 | 424 |
+| 25.000 | 14 | 637,7 | 533,2 | 4.386,2 | 5.625,8 | 4.317.763,2 | 984,40× | 168 | 488 |
+| 50.000 | 15 | 629,5 | 525,2 | 4.364,6 | 5.903,8 | 8.285.844,0 | 1.898,43× | 168 | 552 |
+| 80.000 | 16 | 587,9 | 494,1 | 4.465,5 | 6.685,6 | 6.901.836,9 | 1.545,60× | 168 | 616 |
+| 86.637 | 16 | 312,7 | 252,0 | 2.905,9 | 3.362,6 | 7.446.203,2 | **2.562,40×** | **168** | **616** |
 
 ### D. Pembahasan Hasil Analisis
 1. **Jumlah Langkah Perbandingan Identik:** Pada setiap ukuran $n$, baik Iteratif maupun Rekursif selalu melakukan jumlah perbandingan yang persis sama ($1$ langkah pada $n=1$ hingga **$16$ langkah** pada $n=86.637$, sesuai batas teoritis $\lfloor \log_2 n \rfloor + 1$). Ini membuktikan perbedaan kecepatan di antara keduanya bukan berasal dari jumlah iterasi/algoritma yang berbeda, melainkan dari cara eksekusinya.
-2. **Iteratif Lebih Cepat di *Worst Case* & *Range Search*:** Pada *Best Case*, kurva cenderung datar di sekitar $0{,}2\text{--}0{,}5\ \mu\text{s}$ ($\Omega(1)$). Pada *Worst Case* ($n = 86.637$), **Iteratif (`3,26 µs`)** lebih cepat daripada **Rekursif (`4,49 µs`)**, dan pada *Range Search* Iteratif (`6,90 µs`) unggul atas Rekursif (`10,08 µs`). Penyebab utamanya adalah **overhead pemanggilan fungsi rekursif** (alokasi *stack frame*, pengoperan argumen `low, high`, dan *return* berulang) pada tiap langkah. *(Pada ukuran data sangat kecil seperti $n \le 50$, Linear Search terkadang tampak kompetitif karena bebas aritmetika indeks `mid`, dan fluktuasi kecil di $n = 10.000$ berasal dari variasi cache CPU/penjadwalan OS pada skala mikrodetik).*
-3. **Pertumbuhan Logaritmik ($O(\log n)$) vs Linear ($O(n)$):** Ketika $n$ bertambah hampir $90\times$ dari `1.000` ke `86.637`, waktu Linear Search melonjak lebih dari $125\times$ (dari `97,8 µs` menjadi `12.249 µs` = `12,25 ms`), sedangkan Binary Search Iteratif hanya bertambah dari `1,50 µs` menjadi `3,26 µs` — menghasilkan percepatan hingga **`3.756×`–`5.249×`** pada skala data penuh. Pencocokan regresi terhadap $\log_2(n)$ menghasilkan tren logaritmik dengan slope `0,181 µs/bit` ($R^2 = 0,7635$ Iteratif) dan `0,256 µs/bit` ($R^2 = 0,7409$ Rekursif).
-4. **Bukti Empiris *Space Complexity* (`tracemalloc`):** Konsumsi memori puncak **Iteratif berhenti datar pada `160 bytes`** mulai $n = 5.000$ hingga $n = 86.637$ (**$O(1)$ konstan**), sedangkan **Rekursif terus naik** seiring bertambahnya kedalaman rekursi dari `80 bytes` hingga **`608 bytes`** pada $n = 86.637$ (**$O(\log n)$**).
+2. **Iteratif Lebih Cepat di *Worst Case* & *Range Search*:** Pada *Best Case*, kurva cenderung datar di sekitar $0{,}2\text{--}0{,}6\ \mu\text{s}$ ($\Omega(1)$). Pada *Worst Case* ($n = 86.637$), **Iteratif (`2,91 µs`)** konsisten lebih cepat daripada **Rekursif (`3,36 µs`)** (begitu pula pada $n = 80.000$: `4,47 µs` vs `6,69 µs`). Penyebab utamanya adalah **overhead pemanggilan fungsi rekursif** (alokasi *stack frame*, pengoperan argumen `low, high`, dan *return* berulang) pada tiap langkah. *(Pada ukuran data sangat kecil seperti $n \le 50$, Linear Search tampak kompetitif karena bebas aritmetika indeks `mid`).*
+3. **Pertumbuhan Logaritmik ($O(\log n)$) vs Linear ($O(n)$):** Ketika $n$ bertambah hampir $90\times$ dari `1.000` ke `86.637`, waktu Linear Search melonjak lebih dari $52\times$ (dari `141,3 µs` menjadi `7.446,2 µs` = `7,45 ms`), sedangkan Binary Search Iteratif hanya bertambah dari `1,82 µs` menjadi `2,91 µs` (`4,47 µs` di `80.000`) — menghasilkan percepatan hingga **`2.562,40×`** pada skala data penuh. Pencocokan regresi terhadap $\log_2(n)$ menghasilkan tren logaritmik dengan slope `0,267 µs/bit` (**$R^2 = 0,8592$ Iteratif**) dan `0,374 µs/bit` (**$R^2 = 0,8117$ Rekursif**).
+4. **Bukti Empiris *Space Complexity* (`tracemalloc`):** Konsumsi memori puncak **Iteratif berhenti datar pada `168 bytes`** mulai $n = 5.000$ hingga $n = 86.637$ (**$O(1)$ konstan**), sedangkan **Rekursif terus naik** seiring bertambahnya kedalaman rekursi dari `88 bytes` hingga **`616 bytes`** pada $n = 86.637$ (**$O(\log n)$**).
 
 ---
 
@@ -104,6 +104,12 @@ Pengukuran dilakukan pada **12 titik ukuran input** ($n = 1$ hingga penuh $n = 8
 
 ```text
 hotel-booking-binary-search/
+├── web/                                      # Aplikasi web edukasi & analisis Next.js + Tailwind (Vercel)
+│   ├── src/
+│   ├── public/data/                          # analysis.json & bookings_date.json (hasil ekspor Python)
+│   └── package.json
+├── scripts/
+│   └── export_web_data.py                    # Mengekspor benchmark Python & data bersih ke web/public/data/
 ├── app.py                                    # Aplikasi web interaktif Streamlit (4 tab)
 ├── Tubes_AKA_BinarySearch_HotelBooking.ipynb # Notebook lengkap (Audit, EDA, Benchmark, Grafik)
 ├── hotel_bookings.csv                        # Dataset Kaggle Hotel Booking Demand (119.390 baris)
@@ -115,7 +121,15 @@ hotel-booking-binary-search/
 └── README.md
 ```
 
-### Menjalankan Aplikasi Web (Lokal)
+### Menjalankan Web Next.js (Lokal & Deploy Vercel)
+```bash
+cd web
+npm install
+npm run dev
+```
+Untuk deploy ke **Vercel**, hubungkan repository **`Ayuve/hotel-booking-binary-search`** lalu atur **Root Directory** ke **`web`**.
+
+### Menjalankan Aplikasi Streamlit (Opsional)
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
