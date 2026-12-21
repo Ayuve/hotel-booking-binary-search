@@ -1,132 +1,157 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import TheoryTab from "./TheoryTab";
 
-const SAMPLE_SORTED = [10, 14, 19, 23, 28, 33, 39, 44, 51, 57, 63, 68, 74, 81, 88, 95];
+function generateSortedArray(size: number): number[] {
+  const arr: number[] = [];
+  let v = 12;
+  for (let i = 0; i < size; i++) {
+    v += 5 + ((i * 7) % 9);
+    arr.push(v);
+  }
+  return arr;
+}
 
-interface MiniStep {
+interface StepFrame {
   linearIdx: number;
+  linearChecks: number;
+  linearStatus: string;
   linearFound: boolean;
   linearDone: boolean;
   binLow: number;
   binHigh: number;
   binMid: number;
+  binChecks: number;
+  binStatus: string;
   binFound: boolean;
   binDone: boolean;
-  binMsg: string;
+  callStack: { low: number; high: number; mid: number }[];
 }
 
-function buildRaceSteps(target: number): MiniStep[] {
-  const n = SAMPLE_SORTED.length;
-  const steps: MiniStep[] = [];
+function buildSteps(arr: number[], target: number): StepFrame[] {
+  const n = arr.length;
+  const frames: StepFrame[] = [
+    {
+      linearIdx: -1,
+      linearChecks: 0,
+      linearStatus: "Belum mulai.",
+      linearFound: false,
+      linearDone: false,
+      binLow: 0,
+      binHigh: n - 1,
+      binMid: -1,
+      binChecks: 0,
+      binStatus: "Belum mulai.",
+      binFound: false,
+      binDone: false,
+      callStack: [],
+    },
+  ];
 
   let lIdx = 0;
+  let lChecks = 0;
   let lFound = false;
   let lDone = false;
+  let lStatus = "Belum mulai.";
 
   let low = 0;
   let high = n - 1;
+  let bChecks = 0;
   let bFound = false;
   let bDone = false;
+  let bStatus = "Belum mulai.";
+  const stack: { low: number; high: number; mid: number }[] = [];
 
   while (!lDone || !bDone) {
     // Advance Linear 1 step
     if (!lDone) {
-      if (SAMPLE_SORTED[lIdx] === target) {
+      lChecks += 1;
+      if (arr[lIdx] === target) {
         lFound = true;
         lDone = true;
-      } else if (SAMPLE_SORTED[lIdx] > target || lIdx >= n - 1) {
+        lStatus = `Ketemu di indeks ${lIdx} (${arr[lIdx]}).`;
+      } else if (arr[lIdx] > target || lIdx >= n - 1) {
         lDone = true;
+        lStatus = `Tidak ketemu (berhenti di indeks ${lIdx}).`;
+      } else {
+        lStatus = `Cek indeks ${lIdx} (${arr[lIdx]}) != ${target}.`;
       }
     }
 
     // Advance Binary 1 step
     let mid = -1;
-    let bMsg = "Binary Search selesai.";
     if (!bDone) {
       if (low <= high) {
         mid = (low + high) >> 1;
-        const val = SAMPLE_SORTED[mid];
-        if (val === target) {
+        bChecks += 1;
+        stack.push({ low, high, mid });
+        if (arr[mid] === target) {
           bFound = true;
           bDone = true;
-          bMsg = `Cek tengah indeks ${mid} (${val}) -> Cocok! Selesai dalam ${steps.length + 1} langkah.`;
-        } else if (val < target) {
-          bMsg = `Cek tengah indeks ${mid} (${val}) < ${target} -> Buang separuh kiri (geser low = ${mid + 1}).`;
+          bStatus = `Ketemu di indeks ${mid} (${arr[mid]}).`;
+        } else if (arr[mid] < target) {
+          bStatus = `Tengah ${arr[mid]} < ${target}, geser ke kanan.`;
         } else {
-          bMsg = `Cek tengah indeks ${mid} (${val}) > ${target} -> Buang separuh kanan (geser high = ${mid - 1}).`;
+          bStatus = `Tengah ${arr[mid]} > ${target}, geser ke kiri.`;
         }
       } else {
         bDone = true;
-        bMsg = `Ruang pencarian habis (low > high) -> Target ${target} tidak ada.`;
+        bStatus = `Tidak ketemu (ruang habis).`;
       }
-    } else if (bFound) {
-      bMsg = `Binary Search sudah menemukan ${target} lebih dulu!`;
     }
 
-    steps.push({
+    frames.push({
       linearIdx: lIdx,
+      linearChecks: lChecks,
+      linearStatus: lStatus,
       linearFound: lFound,
       linearDone: lDone,
       binLow: low,
       binHigh: high,
       binMid: mid,
+      binChecks: bChecks,
+      binStatus: bStatus,
       binFound: bFound,
       binDone: bDone,
-      binMsg: bMsg,
+      callStack: [...stack],
     });
 
     if (!lDone) lIdx += 1;
     if (!bDone && mid >= 0) {
-      if (SAMPLE_SORTED[mid] < target) low = mid + 1;
-      else if (SAMPLE_SORTED[mid] > target) high = mid - 1;
-      if (low > high && !bFound) {
-        // Let next iteration record end
-      }
+      if (arr[mid] < target) low = mid + 1;
+      else if (arr[mid] > target) high = mid - 1;
     }
-    if (steps.length > 20) break;
+    if (frames.length > n + 2) break;
   }
 
-  return steps;
+  return frames;
 }
 
-const GLOSSARY = [
-  {
-    term: "O(log n) — Logaritmik",
-    desc: "Setiap kali ukuran data berlipat 2x, jumlah langkah pencarian hanya bertambah 1 langkah. Untuk 86.637 baris data, cukup maksimal 17 langkah.",
-  },
-  {
-    term: "µs (Mikrodetik)",
-    desc: "Sepersejuta detik (1.000 µs = 1 milidetik). Dipakai mengukur kecepatan Binary Search karena eksekusinya sangat singkat.",
-  },
-  {
-    term: "ADR (Average Daily Rate)",
-    desc: "Rata-rata tarif kamar hotel per malam pada dataset Hotel Booking Demand.",
-  },
-  {
-    term: "Lead Time",
-    desc: "Selisih hari antara tanggal tamu melakukan pemesanan dan tanggal rencana kedatangan (check-in).",
-  },
-  {
-    term: "Call Stack (Tumpukan Rekursi)",
-    desc: "Area memori sementara untuk menyimpan pemanggilan fungsi yang belum selesai saat algoritma Rekursif memanggil dirinya sendiri.",
-  },
-  {
-    term: "Pita IQR (Interquartile Range)",
-    desc: "Rentang kuartil 25%–75% dari seluruh percobaan. Pita yang sempit menandakan waktu eksekusi sangat stabil.",
-  },
-];
-
 export default function LearnTab() {
-  const [target, setTarget] = useState<number>(74);
-  const [steps, setSteps] = useState<MiniStep[]>(() => buildRaceSteps(74));
+  const [size, setSize] = useState<number>(16);
+  const arr = useMemo(() => generateSortedArray(size), [size]);
+
+  const [target, setTarget] = useState<number>(() => generateSortedArray(16)[10]);
+  const [mode, setMode] = useState<"iteratif" | "rekursif">("iteratif");
   const [stepIdx, setStepIdx] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
+  const [speedMs, setSpeedMs] = useState<number>(650);
 
-  const startRace = (newTarget: number) => {
+  const frames = useMemo(() => buildSteps(arr, target), [arr, target]);
+  const cur = frames[stepIdx] ?? frames[0];
+
+  const handleSizeChange = (newSize: number) => {
     setPlaying(false);
-    setTarget(newTarget);
-    setSteps(buildRaceSteps(newTarget));
+    setSize(newSize);
+    const nextArr = generateSortedArray(newSize);
+    setTarget(nextArr[Math.floor(newSize * 0.65)]);
+    setStepIdx(0);
+  };
+
+  const pickTarget = (val: number) => {
+    setPlaying(false);
+    setTarget(val);
     setStepIdx(0);
   };
 
@@ -134,162 +159,152 @@ export default function LearnTab() {
     if (!playing) return;
     const id = setInterval(() => {
       setStepIdx((prev) => {
-        if (prev >= steps.length - 1) {
+        if (prev >= frames.length - 1) {
           setPlaying(false);
           return prev;
         }
         return prev + 1;
       });
-    }, 750);
+    }, speedMs);
     return () => clearInterval(id);
-  }, [playing, steps.length]);
+  }, [playing, speedMs, frames.length]);
 
-  const cur = steps[stepIdx] ?? steps[0];
+  const gridCols = size <= 16 ? "grid-cols-8" : size <= 32 ? "grid-cols-8" : "grid-cols-8 sm:grid-cols-12";
 
   return (
-    <div className="space-y-6">
-      {/* Intro Hero Concept */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="max-w-3xl space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            Pengantar untuk Semua Pembaca
-          </p>
-          <h2 className="text-xl font-bold text-slate-900">
-            Mengapa Binary Search Jauh Lebih Cepat dari Pencarian Biasa?
-          </h2>
-          <p className="text-sm leading-relaxed text-slate-600">
-            Bayangkan kamu mencari satu tanggal kedatangan di antara{" "}
-            <strong className="text-slate-900">86.637 catatan reservasi hotel</strong>. Cara biasa (
-            <em>Linear Search</em>) mengecek baris demi baris dari nomor 1 sampai ketemu — paling
-            buruk harus memeriksa 86.637 kali. Jika daftar sudah diurutkan lebih dulu,{" "}
-            <strong className="text-teal-700">Binary Search</strong> cukup melompat ke nilai tengah,
-            lalu membuang setengah bagian yang tidak cocok. Hasilnya: maksimal hanya{" "}
-            <strong className="text-slate-900">17 langkah</strong>!
-          </p>
-        </div>
-      </section>
+    <div className="space-y-5">
+      {/* Control Strip matching reference */}
+      <div className="flex flex-wrap items-center gap-2.5 text-xs">
+        <label className="flex items-center gap-1.5 text-slate-600">
+          Ukuran data
+          <select
+            value={size}
+            onChange={(e) => handleSizeChange(Number(e.target.value))}
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+          >
+            <option value={16}>16</option>
+            <option value={32}>32</option>
+            <option value={48}>48</option>
+          </select>
+        </label>
 
-      {/* Interactive Mini Race */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <label className="flex items-center gap-1.5 text-slate-600">
+          Target
+          <input
+            type="number"
+            value={target}
+            onChange={(e) => pickTarget(Number(e.target.value))}
+            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-semibold text-slate-900"
+          />
+        </label>
+
+        <button
+          onClick={() => pickTarget(arr[Math.floor(Math.random() * arr.length)])}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Acak (ada)
+        </button>
+        <button
+          onClick={() => pickTarget(arr[Math.floor(arr.length / 2)] + 1)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Tidak ada
+        </button>
+
+        <label className="flex items-center gap-1.5 text-slate-600 sm:ml-auto">
+          Mode binary
+          <select
+            value={mode}
+            onChange={(e) => setMode(e.target.value as "iteratif" | "rekursif")}
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+          >
+            <option value="iteratif">Iteratif</option>
+            <option value="rekursif">Rekursif</option>
+          </select>
+        </label>
+      </div>
+
+      {/* Playback Controls */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <button
+          onClick={() => {
+            if (stepIdx >= frames.length - 1) setStepIdx(0);
+            setPlaying((p) => !p);
+          }}
+          className="rounded-lg bg-teal-700 px-4 py-1.5 font-semibold text-white hover:bg-teal-800"
+        >
+          {playing ? "Jeda" : "Putar"}
+        </button>
+        <button
+          onClick={() => {
+            setPlaying(false);
+            setStepIdx((s) => Math.max(0, s - 1));
+          }}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Sebelumnya
+        </button>
+        <button
+          onClick={() => {
+            setPlaying(false);
+            setStepIdx((s) => Math.min(frames.length - 1, s + 1));
+          }}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Berikutnya
+        </button>
+        <button
+          onClick={() => {
+            setPlaying(false);
+            setStepIdx(0);
+          }}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Ulang
+        </button>
+
+        <label className="ml-2 flex items-center gap-2 text-slate-600">
+          Kecepatan
+          <input
+            type="range"
+            min={200}
+            max={1300}
+            step={100}
+            value={speedMs}
+            onChange={(e) => setSpeedMs(Number(e.target.value))}
+            className="w-24 accent-teal-700"
+          />
+        </label>
+
+        <span className="ml-auto font-mono text-xs text-slate-500">
+          Langkah {stepIdx} dari {frames.length - 1}
+        </span>
+      </div>
+
+      {/* Side-by-Side Clean Comparison Cards */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {/* Linear Card */}
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Simulasi Mini: Adu Cepat Linear Search vs Binary Search (16 Angka Terurut)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Klik angka target di bawah atau pilih skenario &ldquo;Tidak Ada (50)&rdquo;, lalu klik Putar Simulasi.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {[19, 44, 74, 95].map((v) => (
-              <button
-                key={v}
-                onClick={() => startRace(v)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  target === v
-                    ? "border-teal-600 bg-teal-50 text-teal-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                Cari: {v}
-              </button>
-            ))}
-            <button
-              onClick={() => startRace(50)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                target === 50
-                  ? "border-rose-600 bg-rose-50 text-rose-800"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              Target Absen: 50
-            </button>
-          </div>
-        </div>
+            <h2 className="text-sm font-bold text-slate-900">Linear search</h2>
+            <p className="text-xs text-slate-500">Cek satu per satu dari awal.</p>
 
-        {/* Controls */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => {
-                if (stepIdx >= steps.length - 1) setStepIdx(0);
-                setPlaying((p) => !p);
-              }}
-              className="rounded-lg bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
-            >
-              {playing ? "Jeda" : "Putar Simulasi"}
-            </button>
-            <button
-              onClick={() => {
-                setPlaying(false);
-                setStepIdx((i) => Math.max(0, i - 1));
-              }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Sebelumnya
-            </button>
-            <button
-              onClick={() => {
-                setPlaying(false);
-                setStepIdx((i) => Math.min(steps.length - 1, i + 1));
-              }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Berikutnya
-            </button>
-            <button
-              onClick={() => {
-                setPlaying(false);
-                setStepIdx(0);
-              }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Reset
-            </button>
-          </div>
-          <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-semibold text-slate-700">
-            Langkah {stepIdx + 1} / {steps.length} · Target = {target}
-          </span>
-        </div>
-
-        {/* Race Visuals */}
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
-          {/* Linear */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-bold text-slate-800">1. Linear Search O(n) — Cek Satu per Satu</span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  cur.linearFound
-                    ? "bg-emerald-100 text-emerald-800"
-                    : cur.linearDone
-                    ? "bg-rose-100 text-rose-800"
-                    : "bg-slate-200 text-slate-700"
-                }`}
-              >
-                {cur.linearFound
-                  ? `Ketemu di indeks ${cur.linearIdx}`
-                  : cur.linearDone
-                  ? "Tidak ditemukan"
-                  : `Memeriksa indeks ${cur.linearIdx}`}
-              </span>
-            </div>
-            <div className="grid grid-cols-8 gap-1.5">
-              {SAMPLE_SORTED.map((num, idx) => {
+            <div className={`mt-4 grid gap-1.5 ${gridCols}`}>
+              {arr.map((num, idx) => {
                 const isCur = idx === cur.linearIdx;
                 const passed = idx < cur.linearIdx;
                 const matched = isCur && cur.linearFound;
                 return (
                   <button
                     key={idx}
-                    onClick={() => startRace(num)}
-                    className={`rounded border py-2 text-center font-mono text-xs font-semibold transition ${
+                    onClick={() => pickTarget(num)}
+                    className={`rounded border py-1.5 text-center font-mono text-[11px] font-medium transition ${
                       matched
                         ? "border-emerald-600 bg-emerald-600 text-white"
                         : isCur
-                        ? "border-amber-500 bg-amber-100 text-amber-900"
+                        ? "border-amber-500 bg-amber-100 text-amber-950"
                         : passed
-                        ? "border-slate-200 bg-slate-200/70 text-slate-400 line-through"
+                        ? "border-slate-200 bg-slate-100 text-slate-300"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
                     }`}
                   >
@@ -298,48 +313,37 @@ export default function LearnTab() {
                 );
               })}
             </div>
-            <p className="mt-3 text-xs text-slate-600">
-              Total cek sejauh ini: <strong>{cur.linearIdx + 1} kali</strong>. Semakin ke kanan posisi target, semakin lama pencariannya.
-            </p>
           </div>
 
-          {/* Binary */}
-          <div className="rounded-lg border border-teal-200 bg-teal-50/40 p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-bold text-teal-950">2. Binary Search O(log n) — Belah Dua</span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  cur.binFound
-                    ? "bg-emerald-100 text-emerald-800"
-                    : cur.binDone
-                    ? "bg-rose-100 text-rose-800"
-                    : "bg-teal-100 text-teal-800"
-                }`}
-              >
-                {cur.binFound
-                  ? `Ketemu di indeks ${cur.binMid}`
-                  : cur.binDone
-                  ? "Tidak ditemukan"
-                  : `Ruang aktif [${cur.binLow}..${cur.binHigh}]`}
-              </span>
-            </div>
-            <div className="grid grid-cols-8 gap-1.5">
-              {SAMPLE_SORTED.map((num, idx) => {
-                const inRange = !cur.binDone || cur.binFound ? idx >= cur.binLow && idx <= cur.binHigh : false;
+          <div className="mt-5">
+            <div className="text-lg font-bold text-slate-900">{cur.linearChecks} cek</div>
+            <div className="text-xs text-slate-500">{cur.linearStatus}</div>
+          </div>
+        </div>
+
+        {/* Binary Card */}
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 border-t-2 border-t-teal-700 bg-white p-5">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">Binary search ({mode})</h2>
+            <p className="text-xs text-slate-500">Cek tengah, buang separuh yang tidak cocok.</p>
+
+            <div className={`mt-4 grid gap-1.5 ${gridCols}`}>
+              {arr.map((num, idx) => {
+                const active = !cur.binDone || cur.binFound ? idx >= cur.binLow && idx <= cur.binHigh : false;
                 const isMid = idx === cur.binMid;
                 const matched = isMid && cur.binFound;
                 return (
                   <button
                     key={idx}
-                    onClick={() => startRace(num)}
-                    className={`rounded border py-2 text-center font-mono text-xs font-semibold transition ${
+                    onClick={() => pickTarget(num)}
+                    className={`rounded border py-1.5 text-center font-mono text-[11px] font-medium transition ${
                       matched
                         ? "border-emerald-600 bg-emerald-600 text-white"
                         : isMid
                         ? "border-teal-700 bg-teal-700 text-white"
-                        : inRange
-                        ? "border-teal-300 bg-white text-teal-900"
-                        : "border-slate-200 bg-slate-100 text-slate-300 line-through"
+                        : active
+                        ? "border-teal-200 bg-teal-50/50 text-teal-950"
+                        : "border-slate-200 bg-slate-100 text-slate-300"
                     }`}
                   >
                     {num}
@@ -347,48 +351,76 @@ export default function LearnTab() {
                 );
               })}
             </div>
-            <p className="mt-3 text-xs font-medium text-teal-900">{cur.binMsg}</p>
           </div>
-        </div>
-      </section>
 
-      {/* Iteratif vs Rekursif Analogy */}
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-2 inline-block rounded-md bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800">
-            Pendekatan 1: Binary Search Iteratif
-          </div>
-          <h3 className="text-base font-bold text-slate-900">Hemat Memori: O(1) Konstan</h3>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Bekerja memakai satu perulangan <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">while</code> yang langsung menggeser batas kiri (<code className="font-mono text-xs">low</code>) dan kanan (<code className="font-mono text-xs">high</code>). Ibarat mencari kata di kamus memakai dua pembatas jari: meja tetap rapi, hanya butuh 3 variabel saja berapa pun banyaknya halaman.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-2 inline-block rounded-md bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-800">
-            Pendekatan 2: Binary Search Rekursif
-          </div>
-          <h3 className="text-base font-bold text-slate-900">Butuh Tumpukan Memori: O(log n)</h3>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Bekerja dengan memanggil fungsinya sendiri untuk separuh bagian berikutnya. Setiap pemanggilan baru menumpuk catatan sementara di memori (<em>call stack frame</em>). Jumlah tebakannya sama persis dengan Iteratif, tetapi lebih lambat sedikit karena biaya membuat dan menutup tumpukan fungsi.
-          </p>
-        </div>
-      </section>
-
-      {/* Glossary */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900">
-          Glosarium Istilah Penting (Supaya Tidak Bingung Saat Membaca Grafik)
-        </h3>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {GLOSSARY.map((item) => (
-            <div key={item.term} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
-              <div className="text-xs font-bold text-slate-900">{item.term}</div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+          <div className="mt-5 space-y-3">
+            <div>
+              <div className="text-lg font-bold text-slate-900">{cur.binChecks} cek</div>
+              <div className="text-xs text-slate-500">{cur.binStatus}</div>
             </div>
-          ))}
+
+            {mode === "iteratif" ? (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+                <div className="font-semibold text-slate-800">Memori: 3 variabel konstan O(1)</div>
+                <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+                  low = {cur.binLow}, high = {cur.binHigh}, mid = {cur.binMid >= 0 ? cur.binMid : "-"}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-rose-200 bg-rose-50/50 px-3.5 py-2.5 text-xs">
+                <div className="font-semibold text-rose-900">
+                  Memori Call Stack: {cur.callStack.length} frame — O(log n)
+                </div>
+                <div className="mt-1 flex flex-wrap gap-1 font-mono text-[10px] text-rose-800">
+                  {cur.callStack.length === 0 ? (
+                    <span className="text-slate-500">Tumpukan masih kosong.</span>
+                  ) : (
+                    cur.callStack.map((f, i) => (
+                      <span key={i} className="rounded border border-rose-200 bg-white px-1.5 py-0.5">
+                        bs({f.low},{f.high})→{f.mid}
+                      </span>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </section>
+      </div>
+
+      <p className="text-xs text-slate-500">
+        Kedua pencarian berjalan bersamaan, satu langkah dihitung satu kali cek. Pilih mode{" "}
+        <strong>Rekursif</strong> untuk melihat tumpukan pemanggilan fungsi bertambah.
+      </p>
+
+      {/* Clean Collapsed Accordions (No visual noise unless clicked!) */}
+      <div className="space-y-2.5 pt-1">
+        <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+            Istilah singkat
+          </summary>
+          <div className="mt-3 grid gap-2.5 text-xs text-slate-600 sm:grid-cols-3">
+            <div>
+              <strong className="text-slate-900">O(log n):</strong> ukuran data naik 2x, langkah hanya bertambah 1.
+            </div>
+            <div>
+              <strong className="text-slate-900">µs (mikrodetik):</strong> sepersejuta detik (1.000 µs = 1 ms).
+            </div>
+            <div>
+              <strong className="text-slate-900">ADR &amp; Lead time:</strong> rata-rata tarif kamar/malam &amp; jarak hari pesan–kedatangan.
+            </div>
+          </div>
+        </details>
+
+        <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+            Ringkasan teori &amp; kode inti (Python / JavaScript)
+          </summary>
+          <div className="mt-4">
+            <TheoryTab />
+          </div>
+        </details>
+      </div>
     </div>
   );
 }

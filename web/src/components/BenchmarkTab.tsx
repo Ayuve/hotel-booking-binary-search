@@ -38,7 +38,10 @@ interface Props {
   analysis: AnalysisData;
 }
 
+type BenchView = "speed" | "fit" | "eda";
+
 export default function BenchmarkTab({ analysis }: Props) {
+  const [view, setView] = useState<BenchView>("speed");
   const [selectedKey, setSelectedKey] = useState<"arrival_date_int" | "lead_time">("arrival_date_int");
   const [splitMonthlyHotel, setSplitMonthlyHotel] = useState<boolean>(false);
 
@@ -46,15 +49,8 @@ export default function BenchmarkTab({ analysis }: Props) {
   const benchLead = analysis.benchmark.lead_time.records;
   const activeBench = analysis.benchmark[selectedKey];
   const recs = activeBench.records;
-
   const lastRec = recs[recs.length - 1];
-  const wItUs = lastRec.worst_it_ns / 1000;
-  const wRecUs = lastRec.worst_rec_ns / 1000;
-  const rgItUs = lastRec.range_it_ns / 1000;
-  const rgRecUs = lastRec.range_rec_ns / 1000;
-  const linUs = lastRec.linear_ns / 1000;
 
-  // Grafik 1A: Best vs Worst + IQR (arrival_date_int)
   const g1LeftData = {
     datasets: [
       {
@@ -74,7 +70,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         fill: false,
       },
       {
-        label: "Worst Case Iteratif (Median)",
+        label: "Worst Iteratif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_it_ns / 1000).toFixed(4) })),
         borderColor: "#0f766e",
         backgroundColor: "#0f766e",
@@ -98,7 +94,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         fill: false,
       },
       {
-        label: "Worst Case Rekursif (Median)",
+        label: "Worst Rekursif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_rec_ns / 1000).toFixed(4) })),
         borderColor: "#dc2626",
         backgroundColor: "#dc2626",
@@ -106,7 +102,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         tension: 0.15,
       },
       {
-        label: "Best Case Iteratif",
+        label: "Best Iteratif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.best_it_ns / 1000).toFixed(4) })),
         borderColor: "#0284c7",
         backgroundColor: "#0284c7",
@@ -114,7 +110,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         borderWidth: 1.8,
       },
       {
-        label: "Best Case Rekursif",
+        label: "Best Rekursif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.best_rec_ns / 1000).toFixed(4) })),
         borderColor: "#9333ea",
         backgroundColor: "#9333ea",
@@ -124,7 +120,6 @@ export default function BenchmarkTab({ analysis }: Props) {
     ],
   };
 
-  // Grafik 1B: Average & Range Search (lead_time)
   const g1RightData = {
     datasets: [
       {
@@ -144,14 +139,14 @@ export default function BenchmarkTab({ analysis }: Props) {
         borderWidth: 1.8,
       },
       {
-        label: "Range Search Iteratif",
+        label: "Range Iteratif",
         data: benchLead.map((r) => ({ x: r.n, y: +(r.range_it_ns / 1000).toFixed(4) })),
         borderColor: "#0f766e",
         backgroundColor: "#0f766e",
         borderWidth: 2.5,
       },
       {
-        label: "Range Search Rekursif",
+        label: "Range Rekursif",
         data: benchLead.map((r) => ({ x: r.n, y: +(r.range_rec_ns / 1000).toFixed(4) })),
         borderColor: "#dc2626",
         backgroundColor: "#dc2626",
@@ -160,19 +155,18 @@ export default function BenchmarkTab({ analysis }: Props) {
     ],
   };
 
-  // Grafik 2A: Fit O(log n)
   const g2FitData = {
     datasets: [
       {
         type: "scatter" as const,
-        label: "Empiris Iteratif",
+        label: "Uji Iteratif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_it_ns / 1000).toFixed(4) })),
         backgroundColor: "#0f766e",
         pointRadius: 4,
       },
       {
         type: "line" as const,
-        label: `Fit O(log n) It (R²=${activeBench.fit_it.r2.toFixed(3)})`,
+        label: `Fit It (R²=${activeBench.fit_it.r2.toFixed(3)})`,
         data: recs.map((r, i) => ({ x: r.n, y: activeBench.fit_it.pred_us[i] })),
         borderColor: "#0f766e",
         borderWidth: 2,
@@ -180,14 +174,14 @@ export default function BenchmarkTab({ analysis }: Props) {
       },
       {
         type: "scatter" as const,
-        label: "Empiris Rekursif",
+        label: "Uji Rekursif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_rec_ns / 1000).toFixed(4) })),
         backgroundColor: "#dc2626",
         pointRadius: 4,
       },
       {
         type: "line" as const,
-        label: `Fit O(log n) Rec (R²=${activeBench.fit_rec.r2.toFixed(3)})`,
+        label: `Fit Rec (R²=${activeBench.fit_rec.r2.toFixed(3)})`,
         data: recs.map((r, i) => ({ x: r.n, y: activeBench.fit_rec.pred_us[i] })),
         borderColor: "#dc2626",
         borderWidth: 2,
@@ -196,25 +190,24 @@ export default function BenchmarkTab({ analysis }: Props) {
     ],
   };
 
-  // Grafik 2B: Binary vs Linear (Log-Log)
   const g2VsLinearData = {
     datasets: [
       {
-        label: "Linear Search O(n)",
+        label: "Linear O(n)",
         data: recs.map((r) => ({ x: r.n, y: +(r.linear_ns / 1000).toFixed(4) })),
         borderColor: "#64748b",
         backgroundColor: "#64748b",
         borderWidth: 2,
       },
       {
-        label: "Binary Rekursif O(log n)",
+        label: "Binary Rekursif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_rec_ns / 1000).toFixed(4) })),
         borderColor: "#dc2626",
         backgroundColor: "#dc2626",
         borderWidth: 2,
       },
       {
-        label: "Binary Iteratif O(log n)",
+        label: "Binary Iteratif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_it_ns / 1000).toFixed(4) })),
         borderColor: "#0f766e",
         backgroundColor: "#0f766e",
@@ -223,18 +216,17 @@ export default function BenchmarkTab({ analysis }: Props) {
     ],
   };
 
-  // Grafik 2C: Peak Memory
   const g2MemData = {
     datasets: [
       {
-        label: "Iteratif O(1) (Bytes)",
+        label: "Iteratif O(1)",
         data: recs.map((r) => ({ x: r.n, y: r.mem_it_bytes })),
         borderColor: "#0f766e",
         backgroundColor: "#0f766e",
         borderWidth: 2.5,
       },
       {
-        label: "Rekursif O(log n) (Bytes)",
+        label: "Rekursif O(log n)",
         data: recs.map((r) => ({ x: r.n, y: r.mem_rec_bytes })),
         borderColor: "#dc2626",
         backgroundColor: "#dc2626",
@@ -243,7 +235,6 @@ export default function BenchmarkTab({ analysis }: Props) {
     ],
   };
 
-  // Grafik 0: Cleaning & EDA
   const cleanChartData = {
     labels: analysis.cleaning_report.map((r) => r.tahap),
     datasets: [
@@ -289,7 +280,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         labels: monthLabels,
         datasets: [
           {
-            label: "Total Booking per Bulan",
+            label: "Total Booking",
             data: analysis.eda.monthly_total.map((m) => m.jumlah),
             borderColor: "#1d4ed8",
             backgroundColor: "#1d4ed8",
@@ -315,82 +306,79 @@ export default function BenchmarkTab({ analysis }: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Banner + Key Switcher */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            Pengukuran Python (time.perf_counter_ns &amp; tracemalloc — 15 Batch x 300 Repetisi)
-          </p>
-          <h2 className="mt-0.5 text-lg font-bold text-slate-900">
-            Hasil Benchmark Empiris &amp; Eksplorasi Data (Selaras .ipynb)
-          </h2>
-          <p className="text-xs text-slate-500">
-            Seluruh grafik di bawah menggunakan angka hasil pengukuran langsung di Python agar presisi nanodetik dan memori konsisten 100% dengan notebook.
-          </p>
+    <div className="space-y-5">
+      {/* Compact Key Summary Row */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <div className="text-xs text-slate-500">Kurva O(log n) Iteratif</div>
+          <div className="mt-0.5 text-lg font-bold text-teal-800">R² = {activeBench.fit_it.r2.toFixed(4)}</div>
+          <div className="text-[11px] text-slate-500">Slope {activeBench.fit_it.slope.toFixed(3)} µs/bit</div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Kunci Grafik 2 &amp; Tabel:</span>
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <div className="text-xs text-slate-500">Kurva O(log n) Rekursif</div>
+          <div className="mt-0.5 text-lg font-bold text-rose-700">R² = {activeBench.fit_rec.r2.toFixed(4)}</div>
+          <div className="text-[11px] text-slate-500">Slope {activeBench.fit_rec.slope.toFixed(3)} µs/bit</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <div className="text-xs text-slate-500">Percepatan vs Linear</div>
+          <div className="mt-0.5 text-lg font-bold text-slate-900">
+            {lastRec.speedup.toLocaleString("id-ID")}x
+          </div>
+          <div className="text-[11px] text-slate-500">Pada n = {lastRec.n.toLocaleString("id-ID")}</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <div className="text-xs text-slate-500">Memori Puncak</div>
+          <div className="mt-0.5 text-lg font-bold text-slate-900">
+            {lastRec.mem_it_bytes} B vs {lastRec.mem_rec_bytes} B
+          </div>
+          <div className="text-[11px] text-slate-500">Iteratif konstan vs Rekursif</div>
+        </div>
+      </div>
+
+      {/* View Switcher + Key Picker */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
+          {[
+            { id: "speed", label: "1. Kecepatan & IQR" },
+            { id: "fit", label: "2. Kurva O(log n) & Memori" },
+            { id: "eda", label: "3. Cleaning & Pola Data" },
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setView(item.id as BenchView)}
+              className={`rounded-md px-3 py-1.5 font-semibold transition ${
+                view === item.id
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <label className="flex items-center gap-2 text-xs text-slate-600">
+          Kunci uji:
           <select
             value={selectedKey}
             onChange={(e) => setSelectedKey(e.target.value as "arrival_date_int" | "lead_time")}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
           >
             <option value="arrival_date_int">arrival_date_int</option>
             <option value="lead_time">lead_time</option>
           </select>
-        </div>
-      </section>
-
-      {/* Top Metrics */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Regresi O(log n) Iteratif</div>
-          <div className="mt-1 text-xl font-bold text-teal-700">
-            R² = {activeBench.fit_it.r2.toFixed(4)}
-          </div>
-          <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-            Slope {activeBench.fit_it.slope.toFixed(3)} µs/bit
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Regresi O(log n) Rekursif</div>
-          <div className="mt-1 text-xl font-bold text-rose-700">
-            R² = {activeBench.fit_rec.r2.toFixed(4)}
-          </div>
-          <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-            Slope {activeBench.fit_rec.slope.toFixed(3)} µs/bit
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Percepatan vs Pencarian Biasa</div>
-          <div className="mt-1 text-xl font-bold text-slate-900">
-            {lastRec.speedup.toLocaleString("id-ID")}x lebih cepat
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
-            Pada skala penuh n = {lastRec.n.toLocaleString("id-ID")}
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Memori Puncak (n = {lastRec.n.toLocaleString("id-ID")})</div>
-          <div className="mt-1 text-xl font-bold text-slate-900">
-            {lastRec.mem_it_bytes} B vs {lastRec.mem_rec_bytes} B
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">Iteratif konstan vs Rekursif</div>
-        </div>
+        </label>
       </div>
 
-      {/* GRAFIK 1 */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900">
-          Grafik 1 — Perbandingan Best, Average, Worst (Median &amp; Pita IQR) &amp; Range Search
-        </h3>
-        <div className="mt-4 grid gap-6 lg:grid-cols-2">
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">
-              Best Case vs Worst Case — Median &amp; Pita IQR (arrival_date_int)
-            </h4>
-            <div className="h-72">
+      {/* View 1: Speed & IQR */}
+      {view === "speed" && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-900">Best vs Worst Case (arrival_date_int)</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Garis putus-putus datar saat target langsung ketemu di tengah; bayangan menunjukkan rentang kestabilan (IQR).
+            </p>
+            <div className="mt-4 h-72">
               <Line
                 data={g1LeftData}
                 options={{
@@ -399,227 +387,187 @@ export default function BenchmarkTab({ analysis }: Props) {
                   plugins: {
                     legend: {
                       position: "bottom",
-                      labels: {
-                        filter: (item) => !item.text.startsWith("IQR"),
-                        boxWidth: 14,
-                        font: { size: 11 },
-                      },
+                      labels: { filter: (i) => !i.text.startsWith("IQR"), boxWidth: 12, font: { size: 11 } },
                     },
                   },
                   scales: {
-                    x: { type: "logarithmic", title: { display: true, text: "Jumlah Data n (skala log)" } },
+                    x: { type: "logarithmic", title: { display: true, text: "Jumlah data n (log)" } },
                     y: { beginAtZero: true, title: { display: true, text: "Waktu (µs)" } },
                   },
                 }}
               />
             </div>
-            <p className="mt-2 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
-              <strong>Cara membaca untuk pemula:</strong> Garis putus-putus datar karena target langsung ketemu di tengah. Garis tegas (kasus terburuk) naik sangat landai meskipun data membengkak ke 86.637 baris.
-            </p>
           </div>
 
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">
-              Average Case &amp; Range Search (lead_time)
-            </h4>
-            <div className="h-72">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-900">Average &amp; Range Search (lead_time)</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Waktu pencarian acak dan pencarian rentang nilai. Iteratif konsisten lebih rendah (lebih cepat).
+            </p>
+            <div className="mt-4 h-72">
               <Line
                 data={g1RightData}
                 options={{
                   responsive: true,
                   maintainAspectRatio: false,
                   plugins: {
-                    legend: { position: "bottom", labels: { boxWidth: 14, font: { size: 11 } } },
+                    legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
                   },
                   scales: {
-                    x: { type: "logarithmic", title: { display: true, text: "Jumlah Data n (skala log)" } },
+                    x: { type: "logarithmic", title: { display: true, text: "Jumlah data n (log)" } },
                     y: { beginAtZero: true, title: { display: true, text: "Waktu (µs)" } },
                   },
                 }}
               />
             </div>
-            <p className="mt-2 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
-              <strong>Cara membaca untuk pemula:</strong> Menguji pencarian acak dan pencarian rentang nilai. Garis Iteratif selalu berada di bawah Rekursif karena lebih ringan dijalankan.
-            </p>
           </div>
         </div>
-      </section>
+      )}
 
-      {/* GRAFIK 2 */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900">
-          Grafik 2 — Pembuktian Kurva O(log n), Perbandingan vs Linear O(n), &amp; Memori Puncak ({selectedKey})
-        </h3>
-        <div className="mt-4 grid gap-6 lg:grid-cols-3">
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">Verifikasi Empiris Kurva O(log n)</h4>
-            <div className="h-64">
+      {/* View 2: Fit, Linear vs Binary, Memory */}
+      {view === "fit" && (
+        <div className="grid gap-5 lg:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-900">Bukti Kurva O(log n)</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Titik hasil uji mengikuti garis teori logaritmik.
+            </p>
+            <div className="mt-3 h-64">
               <Chart
                 type="line"
                 data={g2FitData}
                 options={{
                   responsive: true,
                   maintainAspectRatio: false,
-                  plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+                  plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
                   scales: {
-                    x: { type: "linear", title: { display: true, text: "Ukuran Input n" } },
+                    x: { type: "linear", title: { display: true, text: "Ukuran data n" } },
                     y: { beginAtZero: true, title: { display: true, text: "Waktu (µs)" } },
                   },
                 }}
               />
             </div>
-            <p className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600">
-              Titik ukur nyata mengikuti garis teori logaritmik dengan baik (R² mendekati 1).
-            </p>
           </div>
 
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">Binary O(log n) vs Linear O(n) (Log-Log)</h4>
-            <div className="h-64">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-900">Binary O(log n) vs Linear O(n)</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Pencarian biasa (abu-abu) melonjak ribuan µs, Binary tetap cepat.
+            </p>
+            <div className="mt-3 h-64">
               <Line
                 data={g2VsLinearData}
                 options={{
                   responsive: true,
                   maintainAspectRatio: false,
-                  plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+                  plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
                   scales: {
-                    x: { type: "logarithmic", title: { display: true, text: "Ukuran Input n (log)" } },
+                    x: { type: "logarithmic", title: { display: true, text: "Jumlah data n (log)" } },
                     y: { type: "logarithmic", title: { display: true, text: "Waktu (µs, log)" } },
                   },
                 }}
               />
             </div>
-            <p className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600">
-              Pencarian biasa (abu-abu) melonjak hingga ribuan µs, sementara Binary Search tetap di bawah ~5 µs.
-            </p>
           </div>
 
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">Pemakaian Memori Puncak (tracemalloc)</h4>
-            <div className="h-64">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-bold text-slate-900">Memori Puncak (tracemalloc)</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Iteratif mendatar ({lastRec.mem_it_bytes} B), Rekursif naik ({lastRec.mem_rec_bytes} B).
+            </p>
+            <div className="mt-3 h-64">
               <Line
                 data={g2MemData}
                 options={{
                   responsive: true,
                   maintainAspectRatio: false,
-                  plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+                  plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
                   scales: {
-                    x: { type: "logarithmic", title: { display: true, text: "Ukuran Input n (log)" } },
+                    x: { type: "logarithmic", title: { display: true, text: "Jumlah data n (log)" } },
                     y: { beginAtZero: true, title: { display: true, text: "Memori (Bytes)" } },
                   },
                 }}
               />
             </div>
-            <p className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600">
-              Memori Iteratif datar konstan ({lastRec.mem_it_bytes} B), sedangkan Rekursif naik hingga {lastRec.mem_rec_bytes} B.
-            </p>
           </div>
         </div>
+      )}
 
-        {/* Dynamic Interpretation matching ipynb */}
-        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
-          <strong className="block text-sm text-slate-900">Ringkasan Analisis Empiris ({selectedKey}):</strong>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>
-              <strong>Jumlah Langkah Identik:</strong> Baik Iteratif maupun Rekursif selalu melakukan jumlah pembandingan yang sama persis (1 langkah di n=1 hingga <strong>{lastRec.comps_iter} langkah</strong> di n={lastRec.n.toLocaleString("id-ID")}).
-            </li>
-            <li>
-              <strong>Iteratif Lebih Cepat:</strong> Pada skala penuh, Iteratif mencatat Worst Case <strong>{wItUs.toFixed(2)} µs</strong> &amp; Range Search <strong>{rgItUs.toFixed(2)} µs</strong> dibanding Rekursif ({wRecUs.toFixed(2)} µs &amp; {rgRecUs.toFixed(2)} µs) karena bebas biaya stack frame rekursi.
-            </li>
-            <li>
-              <strong>Percepatan Ribuan Kali:</strong> Dibanding Linear Search ({linUs.toLocaleString("id-ID", { maximumFractionDigits: 1 })} µs), Binary Search Iteratif lebih cepat <strong>{lastRec.speedup.toLocaleString("id-ID")}x</strong>.
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* GRAFIK 0: Cleaning & EDA */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Grafik 0 — Pipeline Pembersihan Data &amp; Eksplorasi Data Hotel
-            </h3>
+      {/* View 3: Cleaning & EDA */}
+      {view === "eda" && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
             <p className="text-xs text-slate-500">
               Menyaring {analysis.meta.raw_rows.toLocaleString("id-ID")} baris mentah menjadi{" "}
-              {analysis.meta.clean_rows.toLocaleString("id-ID")} baris bersih agar pengujian algoritma valid.
+              {analysis.meta.clean_rows.toLocaleString("id-ID")} baris valid.
             </p>
-          </div>
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <input
-              type="checkbox"
-              checked={splitMonthlyHotel}
-              onChange={(e) => setSplitMonthlyHotel(e.target.checked)}
-              className="accent-teal-700"
-            />
-            Pisahkan garis per Jenis Hotel
-          </label>
-        </div>
-
-        <div className="mt-4 grid gap-6 lg:grid-cols-3">
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">1. Retensi Data per Tahap Cleaning</h4>
-            <div className="h-60">
-              <Bar
-                data={cleanChartData}
-                options={{
-                  indexAxis: "y",
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { display: false } },
-                  scales: {
-                    x: { title: { display: true, text: "Jumlah Baris" } },
-                    y: { ticks: { font: { size: 10 } } },
-                  },
-                }}
+            <label className="flex items-center gap-2 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                checked={splitMonthlyHotel}
+                onChange={(e) => setSplitMonthlyHotel(e.target.checked)}
+                className="accent-teal-700"
               />
+              Pisahkan per hotel
+            </label>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-slate-900">1. Retensi Cleaning</h3>
+              <div className="mt-3 h-60">
+                <Bar
+                  data={cleanChartData}
+                  options={{
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { title: { display: true, text: "Baris" } }, y: { ticks: { font: { size: 9 } } } },
+                  }}
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">2. Volume Booking Bulanan</h4>
-            <div className="h-60">
-              <Line
-                data={monthlyChartData}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
-                  scales: {
-                    x: { ticks: { maxRotation: 45, font: { size: 9 } } },
-                    y: { beginAtZero: true, title: { display: true, text: "Booking" } },
-                  },
-                }}
-              />
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-slate-900">2. Volume Bulanan</h3>
+              <div className="mt-3 h-60">
+                <Line
+                  data={monthlyChartData}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+                    scales: { x: { ticks: { maxRotation: 45, font: { size: 9 } } }, y: { beginAtZero: true } },
+                  }}
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <h4 className="mb-2 text-xs font-bold text-slate-700">3. Distribusi Lead Time (Cancel vs Tidak)</h4>
-            <div className="h-60">
-              <Bar
-                data={leadHistData}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
-                  scales: {
-                    x: { ticks: { maxTicksLimit: 8, font: { size: 9 } }, title: { display: true, text: "Lead Time (hari)" } },
-                    y: { beginAtZero: true, title: { display: true, text: "Frekuensi" } },
-                  },
-                }}
-              />
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-slate-900">3. Distribusi Lead Time</h3>
+              <div className="mt-3 h-60">
+                <Bar
+                  data={leadHistData}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+                    scales: { x: { ticks: { maxTicksLimit: 7, font: { size: 9 } } }, y: { beginAtZero: true } },
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      )}
 
-      {/* Full Benchmark Table */}
-      <details className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <summary className="cursor-pointer text-sm font-bold text-slate-900">
-          Lihat Tabel Benchmark Lengkap ({selectedKey}) &amp; Audit Data Cleaning
+      {/* Collapsible Full Table */}
+      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+          Lihat tabel angka benchmark lengkap ({selectedKey}) &amp; audit cleaning (.ipynb)
         </summary>
-        <div className="mt-4 space-y-6">
+        <div className="mt-4 space-y-5">
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-right font-mono text-xs">
               <thead className="bg-slate-50 text-slate-600">
@@ -629,7 +577,6 @@ export default function BenchmarkTab({ analysis }: Props) {
                   <th className="px-3 py-2">Best It (ns)</th>
                   <th className="px-3 py-2">Worst It (ns)</th>
                   <th className="px-3 py-2">Worst Rec (ns)</th>
-                  <th className="px-3 py-2">Range It (ns)</th>
                   <th className="px-3 py-2">Linear (ns)</th>
                   <th className="px-3 py-2">Speedup</th>
                   <th className="px-3 py-2">Mem It (B)</th>
@@ -638,13 +585,12 @@ export default function BenchmarkTab({ analysis }: Props) {
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {recs.map((r) => (
-                  <tr key={r.n} className="hover:bg-slate-50">
+                  <tr key={r.n}>
                     <td className="px-3 py-1.5 font-bold">{r.n.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5">{r.comps_iter}</td>
                     <td className="px-3 py-1.5">{r.best_it_ns.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5 font-semibold text-teal-800">{r.worst_it_ns.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5 text-rose-700">{r.worst_rec_ns.toLocaleString("id-ID")}</td>
-                    <td className="px-3 py-1.5">{r.range_it_ns.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5">{r.linear_ns.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5 font-bold">{r.speedup.toLocaleString("id-ID")}x</td>
                     <td className="px-3 py-1.5">{r.mem_it_bytes}</td>
@@ -662,7 +608,6 @@ export default function BenchmarkTab({ analysis }: Props) {
                   <tr>
                     <th className="px-3 py-2">Tahap Cleaning</th>
                     <th className="px-3 py-2 text-right">Sisa Baris</th>
-                    <th className="px-3 py-2 text-right">Dihapus</th>
                     <th className="px-3 py-2 text-right">Retensi</th>
                   </tr>
                 </thead>
@@ -671,7 +616,6 @@ export default function BenchmarkTab({ analysis }: Props) {
                     <tr key={c.tahap}>
                       <td className="px-3 py-1.5">{c.tahap}</td>
                       <td className="px-3 py-1.5 text-right font-mono">{c.sisa_baris.toLocaleString("id-ID")}</td>
-                      <td className="px-3 py-1.5 text-right font-mono">{c.dihapus.toLocaleString("id-ID")}</td>
                       <td className="px-3 py-1.5 text-right font-mono">{c.retensi_pct}%</td>
                     </tr>
                   ))}

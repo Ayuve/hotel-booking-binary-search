@@ -308,42 +308,39 @@ export default function SimulatorTab({ analysis }: Props) {
     v < 0 ? String(v) : result?.keyLbl === "arrival_date" ? formatDateInt(v) : `${v} hari`;
 
   return (
-    <div className="space-y-6">
-      {/* Controls Card */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-slate-900">
-          Simulasi Pencarian Langsung pada {bookings.rows.length.toLocaleString("id-ID")} Data Reservasi
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Pilih salah satu skenario contoh atau tentukan tanggal / lead time sendiri untuk melihat proses langkah Binary Search secara langsung.
-        </p>
-
-        {/* Presets */}
-        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <button
-            onClick={() => executeSearch("best")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900"
-          >
-            Best Case (Target di Tengah)
-          </button>
-          <button
-            onClick={() => executeSearch("worst")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-rose-600 hover:bg-rose-50 hover:text-rose-900"
-          >
-            Worst Case (Target Tidak Ada)
-          </button>
-          <button
-            onClick={() => executeSearch("busy_day")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900"
-          >
-            Studi 1: Tanggal 2016-07-15
-          </button>
-          <button
-            onClick={() => executeSearch("week_range")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900"
-          >
-            Studi 2: Rentang 1–7 Jul 2016
-          </button>
+    <div className="space-y-5">
+      {/* Compact Controls Card */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900">
+            Pencarian langsung pada {bookings.rows.length.toLocaleString("id-ID")} baris reservasi
+          </h2>
+          <div className="flex flex-wrap gap-1.5 text-xs">
+            <button
+              onClick={() => executeSearch("busy_day")}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800"
+            >
+              2016-07-15
+            </button>
+            <button
+              onClick={() => executeSearch("week_range")}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800"
+            >
+              1–7 Jul 2016
+            </button>
+            <button
+              onClick={() => executeSearch("best")}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800"
+            >
+              Best Case
+            </button>
+            <button
+              onClick={() => executeSearch("worst")}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-rose-600 hover:text-rose-800"
+            >
+              Worst Case
+            </button>
+          </div>
         </div>
 
         {/* Custom Controls */}

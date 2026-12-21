@@ -5,133 +5,115 @@ import type { AnalysisData } from "@/lib/types";
 import LearnTab from "./LearnTab";
 import SimulatorTab from "./SimulatorTab";
 import BenchmarkTab from "./BenchmarkTab";
-import TheoryTab from "./TheoryTab";
 
 interface Props {
   analysis: AnalysisData;
 }
 
 const TABS = [
-  { id: "learn", label: "1. Belajar Konsep", hint: "Untuk pemula" },
-  { id: "sim", label: "2. Simulasi Data Hotel", hint: "Pencarian live" },
-  { id: "bench", label: "3. Hasil Uji & Grafik", hint: "Selaras .ipynb" },
-  { id: "theory", label: "4. Teori & Kode", hint: "Referensi" },
+  { id: "sim", label: "Simulasi" },
+  { id: "hotel", label: "Data Hotel" },
+  { id: "bench", label: "Uji Kecepatan & Analisis" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
 export default function AppShell({ analysis }: Props) {
-  const [activeTab, setActiveTab] = useState<TabId>("learn");
+  const [activeTab, setActiveTab] = useState<TabId>("sim");
   const retensi = ((analysis.meta.clean_rows / Math.max(analysis.meta.raw_rows, 1)) * 100).toFixed(1);
   const maxSteps = Math.floor(Math.log2(Math.max(analysis.meta.clean_rows, 1))) + 1;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Bar */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-3xl">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
-                  O(log n) Binary Search
-                </span>
-                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                  Iteratif vs Rekursif
-                </span>
-                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                  Hotel Booking Demand
-                </span>
-              </div>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Analisis Kompleksitas Algoritma: Binary Search Iteratif vs Rekursif
-              </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Platform edukasi interaktif dan evaluasi empiris efisiensi waktu serta memori pada{" "}
-                <strong>{analysis.meta.clean_rows.toLocaleString("id-ID")}</strong> data reservasi hotel.
-              </p>
-            </div>
-            <a
-              href="https://github.com/Ayuve/hotel-booking-binary-search"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
-            >
-              Repository GitHub
-            </a>
-          </div>
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="mx-auto max-w-5xl px-4 pb-12 pt-7 sm:px-6">
+        {/* Clean Minimal Header */}
+        <header>
+          <p className="text-xs font-medium text-slate-500">
+            Hotel Booking Demand · {analysis.meta.clean_rows.toLocaleString("id-ID")} baris terurut
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Binary Search: Iteratif vs Rekursif
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+            Cari satu nilai di daftar reservasi yang sudah terurut. Jalankan simulasinya, uji di data hotel asli, lalu lihat hasil ukur Python dari notebook.
+          </p>
 
-          {/* 4 KPI Strip */}
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-              <div className="text-xs font-medium text-slate-500">Baris Mentah Dataset</div>
-              <div className="mt-1 text-xl font-bold text-slate-900">
+          {/* 4 Minimal KPI Cards */}
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+              <div className="text-xs text-slate-500">Baris mentah</div>
+              <div className="mt-0.5 text-xl font-bold tracking-tight text-slate-900">
                 {analysis.meta.raw_rows.toLocaleString("id-ID")}
               </div>
+              <div className="mt-0.5 text-[11px] text-slate-500">Dataset Kaggle</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-              <div className="text-xs font-medium text-slate-500">Baris Bersih Siap Uji</div>
-              <div className="mt-1 text-xl font-bold text-teal-800">
-                {analysis.meta.clean_rows.toLocaleString("id-ID")}{" "}
-                <span className="text-xs font-semibold text-slate-500">({retensi}% retensi)</span>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+              <div className="text-xs text-slate-500">Baris bersih siap uji</div>
+              <div className="mt-0.5 text-xl font-bold tracking-tight text-slate-900">
+                {analysis.meta.clean_rows.toLocaleString("id-ID")}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-500">{retensi}% dipertahankan</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+              <div className="text-xs text-slate-500">Cek terbanyak binary search</div>
+              <div className="mt-0.5 text-xl font-bold tracking-tight text-slate-900">
+                {maxSteps} cek
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-500">
+                dibanding {analysis.meta.clean_rows.toLocaleString("id-ID")} cek untuk linear
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-              <div className="text-xs font-medium text-slate-500">Batas Maks. Langkah</div>
-              <div className="mt-1 text-xl font-bold text-slate-900">
-                {maxSteps} langkah{" "}
-                <span className="text-xs font-semibold text-slate-500">vs {analysis.meta.clean_rows.toLocaleString("id-ID")} linear</span>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+              <div className="text-xs text-slate-500">Pra-sorting (mergesort)</div>
+              <div className="mt-0.5 text-xl font-bold tracking-tight text-slate-900">
+                {analysis.meta.sort_date_ms} ms
               </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-              <div className="text-xs font-medium text-slate-500">Pra-Sorting Mergesort</div>
-              <div className="mt-1 text-xl font-bold text-slate-900">
-                {analysis.meta.sort_date_ms} ms{" "}
-                <span className="text-xs font-semibold text-slate-500">({analysis.meta.sort_lead_ms} ms lead time)</span>
+              <div className="mt-0.5 text-[11px] text-slate-500">
+                {analysis.meta.sort_lead_ms} ms untuk lead time
               </div>
             </div>
           </div>
 
-          {/* Navigation Tabs */}
-          <nav className="mt-6 flex flex-wrap gap-2" aria-label="Navigasi Modul">
+          {/* Clean Underline Tabs */}
+          <nav className="mt-6 flex gap-6 border-b border-slate-200" aria-label="Navigasi">
             {TABS.map((t) => {
               const active = activeTab === t.id;
               return (
                 <button
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
-                  className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-bold transition ${
+                  className={`-mb-px border-b-2 pb-2.5 text-sm font-semibold transition ${
                     active
-                      ? "border-teal-700 bg-teal-700 text-white shadow-sm"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                      ? "border-teal-700 text-teal-800"
+                      : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  <span>{t.label}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                      active ? "bg-teal-600 text-teal-50" : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {t.hint}
-                  </span>
+                  {t.label}
                 </button>
               );
             })}
           </nav>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {activeTab === "learn" && <LearnTab />}
-        {activeTab === "sim" && <SimulatorTab analysis={analysis} />}
-        {activeTab === "bench" && <BenchmarkTab analysis={analysis} />}
-        {activeTab === "theory" && <TheoryTab />}
-      </main>
+        {/* Active View */}
+        <main className="mt-6">
+          {activeTab === "sim" && <LearnTab />}
+          {activeTab === "hotel" && <SimulatorTab analysis={analysis} />}
+          {activeTab === "bench" && <BenchmarkTab analysis={analysis} />}
+        </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-        Analisis Kompleksitas Algoritma · Binary Search Iteratif vs Rekursif pada Dataset Hotel Booking Demand
-      </footer>
+        <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400">
+          <span>Analisis Kompleksitas Algoritma · Binary Search Iteratif vs Rekursif</span>
+          <a
+            href="https://github.com/Ayuve/hotel-booking-binary-search"
+            target="_blank"
+            rel="noreferrer"
+            className="text-slate-500 hover:text-slate-800"
+          >
+            GitHub Repository
+          </a>
+        </footer>
+      </div>
     </div>
   );
 }
