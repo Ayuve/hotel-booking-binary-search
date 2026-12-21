@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import TheoryTab from "./TheoryTab";
+import NumericInput from "./NumericInput";
 
 function generateSortedArray(size: number): number[] {
   const arr: number[] = [];
@@ -190,10 +191,10 @@ export default function LearnTab() {
 
         <label className="flex items-center gap-1.5 text-slate-600">
           Target
-          <input
-            type="number"
+          <NumericInput
+            min={0}
             value={target}
-            onChange={(e) => pickTarget(Number(e.target.value))}
+            onChange={pickTarget}
             className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-semibold text-slate-900"
           />
         </label>

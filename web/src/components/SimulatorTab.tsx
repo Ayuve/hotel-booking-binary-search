@@ -21,6 +21,7 @@ import {
   formatDateInt,
 } from "@/lib/binarySearch";
 import type { AnalysisData, BookingsPayload, CompactBookingTuple, TraceStep } from "@/lib/types";
+import NumericInput from "./NumericInput";
 
 ChartJS.register(BarController, CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -535,23 +536,19 @@ export default function SimulatorTab({ analysis }: Props) {
               <>
                 <label className="text-slate-600">
                   Min (hari)
-                  <input
-                    type="number"
+                  <NumericInput
                     min={analysis.meta.min_lead}
-                    max={analysis.meta.max_lead}
                     value={leadStart}
-                    onChange={(e) => setLeadStart(Number(e.target.value))}
+                    onChange={setLeadStart}
                     className="mt-1 block w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-semibold text-slate-900"
                   />
                 </label>
                 <label className="text-slate-600">
                   Maks (hari)
-                  <input
-                    type="number"
+                  <NumericInput
                     min={analysis.meta.min_lead}
-                    max={analysis.meta.max_lead}
                     value={leadEnd}
-                    onChange={(e) => setLeadEnd(Number(e.target.value))}
+                    onChange={setLeadEnd}
                     className="mt-1 block w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-semibold text-slate-900"
                   />
                 </label>
@@ -559,12 +556,10 @@ export default function SimulatorTab({ analysis }: Props) {
             ) : (
               <label className="text-slate-600">
                 Target (hari)
-                <input
-                  type="number"
+                <NumericInput
                   min={analysis.meta.min_lead}
-                  max={analysis.meta.max_lead}
                   value={leadSingle}
-                  onChange={(e) => setLeadSingle(Number(e.target.value))}
+                  onChange={setLeadSingle}
                   className="mt-1 block w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-semibold text-slate-900"
                 />
               </label>
