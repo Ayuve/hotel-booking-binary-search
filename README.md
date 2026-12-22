@@ -2,6 +2,13 @@
 
 Implementasi, audit pembersihan data, serta evaluasi empiris efisiensi waktu dan kompleksitas ruang algoritma **Binary Search Iteratif** dan **Rekursif** pada dataset reservasi hotel historis.
 
+**Live Web App (Vercel):** [https://hotel-booking-binary-search.vercel.app/](https://hotel-booking-binary-search.vercel.app/)
+
+Aplikasi web interaktif menyediakan tiga menu utama untuk audiens umum maupun kebutuhan analisis:
+1. **Simulasi** — Perbandingan langkah *Linear Search* vs *Binary Search* (mode Iteratif dan Rekursif lengkap dengan visualisasi *Call Stack*).
+2. **Data Hotel** — Pencarian langsung dan *trace* langkah demi langkah (`lower_bound`, `upper_bound`, dan *exact match*) pada **86.637 baris** data bersih reservasi hotel lengkap dengan cuplikan data nyata (`LOW`, `MID`, `HIGH`), filter hasil, dan ekspor CSV.
+3. **Uji Kecepatan & Analisis** — Grafik benchmark Python (`time.perf_counter_ns`), kurva kecocokan $O(\log n)$, perbandingan memori `tracemalloc`, serta ringkasan cleaning dan pola data.
+
 ---
 
 ## 1. Deskripsi Masalah & Sumber Dataset
@@ -121,7 +128,11 @@ hotel-booking-binary-search/
 └── README.md
 ```
 
-### Menjalankan Web Next.js (Lokal & Deploy Vercel)
+### Aplikasi Web & Menjalankan Lokal
+
+- **Live Deployment (Vercel):** [https://hotel-booking-binary-search.vercel.app/](https://hotel-booking-binary-search.vercel.app/)
+
+#### Menjalankan Web Next.js Secara Lokal
 ```bash
 cd web
 npm install
