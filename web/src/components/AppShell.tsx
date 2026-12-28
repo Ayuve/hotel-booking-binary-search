@@ -52,8 +52,8 @@ export default function AppShell({ analysis }: Props) {
   return (
     <div className="min-h-screen bg-[#f3efe6] text-[#18231c]">
       {/* Clean Sticky Navigation matching StaySearch Lab layout */}
-      <header className="sticky top-0 z-30 border-b border-[#dfd9cc] bg-[#faf8f4]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+      <header className="border-b border-[#dfd9cc] bg-[#faf8f4]/95 backdrop-blur-sm sm:sticky sm:top-0 sm:z-30">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <button
             type="button"
             onClick={() => navigateTo("home")}
@@ -85,7 +85,7 @@ export default function AppShell({ analysis }: Props) {
           <button
             type="button"
             onClick={() => navigateTo(activeTab === "sim" ? "hotel" : "sim")}
-            className="rounded-lg bg-[#1e3326] px-4 py-2 text-xs font-semibold text-[#f5f2ea] transition hover:bg-[#14241a]"
+            className="hidden rounded-lg bg-[#1e3326] px-4 py-2 text-xs font-semibold text-[#f5f2ea] transition hover:bg-[#14241a] sm:inline-flex"
           >
             {activeTab === "sim" ? "Buka Data Hotel" : "Buka Simulasi"}
           </button>

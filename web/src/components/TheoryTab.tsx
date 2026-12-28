@@ -172,7 +172,7 @@ export default function TheoryTab() {
 
       {/* Side-by-Side Code Comparison matching StaySearch Lab Panel 2 */}
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
           <div className="border-b border-[#dcd6c8] bg-[#faf8f3] px-4 py-2.5 text-xs font-bold text-[#18231c]">
             Python (.ipynb)
           </div>
@@ -180,7 +180,7 @@ export default function TheoryTab() {
             <code>{PY_CODE}</code>
           </pre>
         </div>
-        <div className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
           <div className="border-b border-[#dcd6c8] bg-[#faf8f3] px-4 py-2.5 text-xs font-bold text-[#18231c]">
             JavaScript (Web Simulator)
           </div>

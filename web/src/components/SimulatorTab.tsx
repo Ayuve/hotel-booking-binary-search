@@ -896,7 +896,7 @@ export default function SimulatorTab({ analysis, heroLaunch }: Props) {
           {result.rows.length > 0 && (
             <div className="grid gap-5 lg:grid-cols-[1.35fr_0.85fr]">
               {/* Left: Real Kaggle Hotel Records Preview */}
-              <section className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
+              <section className="min-w-0 rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-sm font-bold text-[#18231c]">Preview Real Kaggle Hotel Records</h3>
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -1011,7 +1011,7 @@ export default function SimulatorTab({ analysis, heroLaunch }: Props) {
               </section>
 
               {/* Right: Revenue & Chart + Download CSV */}
-              <section className="flex flex-col justify-between space-y-4 rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
+              <section className="min-w-0 flex flex-col justify-between space-y-4 rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
                 <div>
                   <h3 className="text-sm font-bold text-[#18231c]">Revenue &amp; Distribusi Hotel</h3>
                   <div className="mt-1 text-xs text-[#5c665d]">
