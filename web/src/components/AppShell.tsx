@@ -113,12 +113,11 @@ export default function AppShell({ analysis }: Props) {
                 />
                 <div className="relative z-10 mx-auto max-w-3xl">
                   <h1 className="font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-[#fbfaf6] sm:text-5xl">
-                    Binary Search Iteratif vs Rekursif pada Dataset Hotel Booking Demand
+                    Cari Reservasi Hotel Lebih Cepat
                   </h1>
                   <p className="mx-auto mt-3.5 max-w-2xl text-xs leading-relaxed text-[#dce4dd] sm:text-sm">
-                    Analisis Kompleksitas Algoritma Pencarian Booking Hotel &middot;{" "}
-                    {analysis.meta.raw_rows.toLocaleString("id-ID")} ke{" "}
-                    {analysis.meta.clean_rows.toLocaleString("id-ID")} Baris Data Terkurasi
+                    Perbandingan efisiensi waktu dan memori Binary Search Iteratif vs Rekursif pada{" "}
+                    {analysis.meta.clean_rows.toLocaleString("id-ID")} baris data Hotel Booking Demand terkurasi.
                   </p>
                 </div>
               </div>
