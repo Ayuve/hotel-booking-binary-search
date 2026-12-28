@@ -174,121 +174,122 @@ export default function LearnTab() {
 
   return (
     <div className="space-y-5">
-      {/* Control Strip matching reference */}
-      <div className="flex flex-wrap items-center gap-2.5 text-xs">
-        <label className="flex items-center gap-1.5 text-slate-600">
-          Ukuran data
-          <select
-            value={size}
-            onChange={(e) => handleSizeChange(Number(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+      {/* Unified Control & Playback Panel */}
+      <div className="space-y-4 rounded-xl border border-[#dcd6c8] bg-white p-5">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <label className="flex items-center gap-1.5 text-[#5d6a62]">
+            Ukuran data
+            <select
+              value={size}
+              onChange={(e) => handleSizeChange(Number(e.target.value))}
+              className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
+            >
+              <option value={16}>16</option>
+              <option value={32}>32</option>
+              <option value={48}>48</option>
+            </select>
+          </label>
+
+          <label className="flex items-center gap-1.5 text-[#5d6a62]">
+            Target
+            <NumericInput
+              min={0}
+              value={target}
+              onChange={pickTarget}
+              className="w-20 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-mono font-semibold text-[#16221c]"
+            />
+          </label>
+
+          <button
+            onClick={() => pickTarget(arr[Math.floor(Math.random() * arr.length)])}
+            className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
           >
-            <option value={16}>16</option>
-            <option value={32}>32</option>
-            <option value={48}>48</option>
-          </select>
-        </label>
-
-        <label className="flex items-center gap-1.5 text-slate-600">
-          Target
-          <NumericInput
-            min={0}
-            value={target}
-            onChange={pickTarget}
-            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-semibold text-slate-900"
-          />
-        </label>
-
-        <button
-          onClick={() => pickTarget(arr[Math.floor(Math.random() * arr.length)])}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Acak (ada)
-        </button>
-        <button
-          onClick={() => pickTarget(arr[Math.floor(arr.length / 2)] + 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Tidak ada
-        </button>
-
-        <label className="flex items-center gap-1.5 text-slate-600 sm:ml-auto">
-          Mode binary
-          <select
-            value={mode}
-            onChange={(e) => setMode(e.target.value as "iteratif" | "rekursif")}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+            Acak (ada)
+          </button>
+          <button
+            onClick={() => pickTarget(arr[Math.floor(arr.length / 2)] + 1)}
+            className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
           >
-            <option value="iteratif">Iteratif</option>
-            <option value="rekursif">Rekursif</option>
-          </select>
-        </label>
-      </div>
+            Tidak ada
+          </button>
 
-      {/* Playback Controls */}
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <button
-          onClick={() => {
-            if (stepIdx >= frames.length - 1) setStepIdx(0);
-            setPlaying((p) => !p);
-          }}
-          className="rounded-lg bg-teal-700 px-4 py-1.5 font-semibold text-white hover:bg-teal-800"
-        >
-          {playing ? "Jeda" : "Putar"}
-        </button>
-        <button
-          onClick={() => {
-            setPlaying(false);
-            setStepIdx((s) => Math.max(0, s - 1));
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Sebelumnya
-        </button>
-        <button
-          onClick={() => {
-            setPlaying(false);
-            setStepIdx((s) => Math.min(frames.length - 1, s + 1));
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Berikutnya
-        </button>
-        <button
-          onClick={() => {
-            setPlaying(false);
-            setStepIdx(0);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Ulang
-        </button>
+          <label className="flex items-center gap-1.5 text-[#5d6a62] sm:ml-auto">
+            Mode binary
+            <select
+              value={mode}
+              onChange={(e) => setMode(e.target.value as "iteratif" | "rekursif")}
+              className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
+            >
+              <option value="iteratif">Iteratif</option>
+              <option value="rekursif">Rekursif</option>
+            </select>
+          </label>
+        </div>
 
-        <label className="ml-2 flex items-center gap-2 text-slate-600">
-          Kecepatan
-          <input
-            type="range"
-            min={200}
-            max={1300}
-            step={100}
-            value={speedMs}
-            onChange={(e) => setSpeedMs(Number(e.target.value))}
-            className="w-24 accent-teal-700"
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#ece7dc] pt-3.5 text-xs">
+          <button
+            onClick={() => {
+              if (stepIdx >= frames.length - 1) setStepIdx(0);
+              setPlaying((p) => !p);
+            }}
+            className="rounded-lg bg-[#1a3a2f] px-4 py-1.5 font-semibold text-[#f4f1ea] hover:bg-[#234d3f]"
+          >
+            {playing ? "Jeda" : "Putar"}
+          </button>
+          <button
+            onClick={() => {
+              setPlaying(false);
+              setStepIdx((s) => Math.max(0, s - 1));
+            }}
+            className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
+          >
+            Sebelumnya
+          </button>
+          <button
+            onClick={() => {
+              setPlaying(false);
+              setStepIdx((s) => Math.min(frames.length - 1, s + 1));
+            }}
+            className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
+          >
+            Berikutnya
+          </button>
+          <button
+            onClick={() => {
+              setPlaying(false);
+              setStepIdx(0);
+            }}
+            className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
+          >
+            Ulang
+          </button>
 
-        <span className="ml-auto font-mono text-xs text-slate-500">
-          Langkah {stepIdx} dari {frames.length - 1}
-        </span>
+          <label className="ml-2 flex items-center gap-2 text-[#5d6a62]">
+            Kecepatan
+            <input
+              type="range"
+              min={200}
+              max={1300}
+              step={100}
+              value={speedMs}
+              onChange={(e) => setSpeedMs(Number(e.target.value))}
+              className="w-24 accent-[#1a3a2f]"
+            />
+          </label>
+
+          <span className="ml-auto font-mono text-xs text-[#5d6a62]">
+            Langkah {stepIdx} dari {frames.length - 1}
+          </span>
+        </div>
       </div>
 
       {/* Side-by-Side Clean Comparison Cards */}
       <div className="grid gap-4 md:grid-cols-2">
         {/* Linear Card */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-col justify-between rounded-xl border border-[#dcd6c8] bg-white p-5">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Linear search</h2>
-            <p className="text-xs text-slate-500">Cek satu per satu dari awal.</p>
+            <h2 className="text-sm font-bold text-[#16221c]">Linear search</h2>
+            <p className="text-xs text-[#5d6a62]">Cek satu per satu dari awal.</p>
 
             <div className={`mt-4 grid gap-1.5 ${gridCols}`}>
               {arr.map((num, idx) => {
@@ -301,12 +302,12 @@ export default function LearnTab() {
                     onClick={() => pickTarget(num)}
                     className={`rounded border py-1.5 text-center font-mono text-[11px] font-medium transition ${
                       matched
-                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        ? "border-[#15803d] bg-[#15803d] text-white"
                         : isCur
-                        ? "border-amber-500 bg-amber-100 text-amber-950"
+                        ? "border-[#b45309] bg-[#fef3c7] text-[#78350f]"
                         : passed
-                        ? "border-slate-200 bg-slate-100 text-slate-300"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+                        ? "border-[#ece7dc] bg-[#f8f6f0] text-[#b4bdb7]"
+                        : "border-[#dcd6c8] bg-[#faf8f3] text-[#16221c] hover:border-[#1a3a2f]"
                     }`}
                   >
                     {num}
@@ -317,16 +318,16 @@ export default function LearnTab() {
           </div>
 
           <div className="mt-5">
-            <div className="text-lg font-bold text-slate-900">{cur.linearChecks} cek</div>
-            <div className="text-xs text-slate-500">{cur.linearStatus}</div>
+            <div className="text-lg font-bold text-[#16221c]">{cur.linearChecks} cek</div>
+            <div className="text-xs text-[#5d6a62]">{cur.linearStatus}</div>
           </div>
         </div>
 
         {/* Binary Card */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 border-t-2 border-t-teal-700 bg-white p-5">
+        <div className="flex flex-col justify-between rounded-xl border border-[#dcd6c8] border-t-2 border-t-[#1a3a2f] bg-white p-5">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Binary search ({mode})</h2>
-            <p className="text-xs text-slate-500">Cek tengah, buang separuh yang tidak cocok.</p>
+            <h2 className="text-sm font-bold text-[#16221c]">Binary search ({mode})</h2>
+            <p className="text-xs text-[#5d6a62]">Cek tengah, buang separuh yang tidak cocok.</p>
 
             <div className={`mt-4 grid gap-1.5 ${gridCols}`}>
               {arr.map((num, idx) => {
@@ -339,12 +340,12 @@ export default function LearnTab() {
                     onClick={() => pickTarget(num)}
                     className={`rounded border py-1.5 text-center font-mono text-[11px] font-medium transition ${
                       matched
-                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        ? "border-[#15803d] bg-[#15803d] text-white"
                         : isMid
-                        ? "border-teal-700 bg-teal-700 text-white"
+                        ? "border-[#1a3a2f] bg-[#1a3a2f] text-[#f4f1ea]"
                         : active
-                        ? "border-teal-200 bg-teal-50/50 text-teal-950"
-                        : "border-slate-200 bg-slate-100 text-slate-300"
+                        ? "border-[#b7cbbd] bg-[#edf4ef] text-[#16221c]"
+                        : "border-[#ece7dc] bg-[#f8f6f0] text-[#b4bdb7]"
                     }`}
                   >
                     {num}
@@ -356,28 +357,28 @@ export default function LearnTab() {
 
           <div className="mt-5 space-y-3">
             <div>
-              <div className="text-lg font-bold text-slate-900">{cur.binChecks} cek</div>
-              <div className="text-xs text-slate-500">{cur.binStatus}</div>
+              <div className="text-lg font-bold text-[#16221c]">{cur.binChecks} cek</div>
+              <div className="text-xs text-[#5d6a62]">{cur.binStatus}</div>
             </div>
 
             {mode === "iteratif" ? (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
-                <div className="font-semibold text-slate-800">Memori: 3 variabel konstan O(1)</div>
-                <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+              <div className="rounded-lg border border-[#dcd6c8] bg-[#faf8f3] px-3.5 py-2.5 text-xs">
+                <div className="font-semibold text-[#16221c]">Memori: 3 variabel konstan O(1)</div>
+                <div className="mt-0.5 font-mono text-[11px] text-[#5d6a62]">
                   low = {cur.binLow}, high = {cur.binHigh}, mid = {cur.binMid >= 0 ? cur.binMid : "-"}
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg border border-rose-200 bg-rose-50/50 px-3.5 py-2.5 text-xs">
-                <div className="font-semibold text-rose-900">
+              <div className="rounded-lg border border-[#e7c4bc] bg-[#fdf5f3] px-3.5 py-2.5 text-xs">
+                <div className="font-semibold text-[#9f2d2d]">
                   Memori Call Stack: {cur.callStack.length} frame — O(log n)
                 </div>
-                <div className="mt-1 flex flex-wrap gap-1 font-mono text-[10px] text-rose-800">
+                <div className="mt-1 flex flex-wrap gap-1 font-mono text-[10px] text-[#9f2d2d]">
                   {cur.callStack.length === 0 ? (
-                    <span className="text-slate-500">Tumpukan masih kosong.</span>
+                    <span className="text-[#5d6a62]">Tumpukan masih kosong.</span>
                   ) : (
                     cur.callStack.map((f, i) => (
-                      <span key={i} className="rounded border border-rose-200 bg-white px-1.5 py-0.5">
+                      <span key={i} className="rounded border border-[#e7c4bc] bg-white px-1.5 py-0.5">
                         bs({f.low},{f.high})→{f.mid}
                       </span>
                     ))
@@ -389,32 +390,32 @@ export default function LearnTab() {
         </div>
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-[#5d6a62]">
         Kedua pencarian berjalan bersamaan, satu langkah dihitung satu kali cek. Pilih mode{" "}
         <strong>Rekursif</strong> untuk melihat tumpukan pemanggilan fungsi bertambah.
       </p>
 
-      {/* Clean Collapsed Accordions (No visual noise unless clicked!) */}
+      {/* Clean Collapsed Accordions */}
       <div className="space-y-2.5 pt-1">
-        <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-          <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+        <details className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[#16221c]">
             Istilah singkat
           </summary>
-          <div className="mt-3 grid gap-2.5 text-xs text-slate-600 sm:grid-cols-3">
+          <div className="mt-3 grid gap-2.5 text-xs text-[#46534b] sm:grid-cols-3">
             <div>
-              <strong className="text-slate-900">O(log n):</strong> ukuran data naik 2x, langkah hanya bertambah 1.
+              <strong className="text-[#16221c]">O(log n):</strong> ukuran data naik 2x, langkah hanya bertambah 1.
             </div>
             <div>
-              <strong className="text-slate-900">µs (mikrodetik):</strong> sepersejuta detik (1.000 µs = 1 ms).
+              <strong className="text-[#16221c]">µs (mikrodetik):</strong> sepersejuta detik (1.000 µs = 1 ms).
             </div>
             <div>
-              <strong className="text-slate-900">ADR &amp; Lead time:</strong> rata-rata tarif kamar/malam &amp; jarak hari pesan–kedatangan.
+              <strong className="text-[#16221c]">ADR &amp; Lead time:</strong> rata-rata tarif kamar/malam &amp; jarak hari pesan–kedatangan.
             </div>
           </div>
         </details>
 
-        <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-          <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+        <details className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[#16221c]">
             Ringkasan teori &amp; kode inti (Python / JavaScript)
           </summary>
           <div className="mt-4">

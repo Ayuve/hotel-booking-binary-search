@@ -218,7 +218,7 @@ export default function AppShell({ analysis }: Props) {
                   onClick={() => setActiveTab(t.id)}
                   className={`-mb-px border-b-2 pb-2.5 text-sm font-semibold transition ${
                     active
-                      ? "border-[#0f766e] text-[#0f766e]"
+                      ? "border-[#1a3a2f] text-[#1a3a2f]"
                       : "border-transparent text-[#5d6a62] hover:text-[#16221c]"
                   }`}
                 >

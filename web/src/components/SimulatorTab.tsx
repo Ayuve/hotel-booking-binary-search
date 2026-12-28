@@ -320,13 +320,13 @@ export default function SimulatorTab({ analysis }: Props) {
         {
           label: "City Hotel",
           data: labels.map((l) => map.get(l)?.city ?? 0),
-          backgroundColor: "#0f766e",
+          backgroundColor: "#1a3a2f",
           borderRadius: 4,
         },
         {
           label: "Resort Hotel",
           data: labels.map((l) => map.get(l)?.resort ?? 0),
-          backgroundColor: "#0284c7",
+          backgroundColor: "#c28445",
           borderRadius: 4,
         },
       ],
@@ -389,13 +389,13 @@ export default function SimulatorTab({ analysis }: Props) {
   return (
     <div className="space-y-5">
       {/* 1. Compact Live Controls */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
+      <section className="rounded-xl border border-[#dcd6c8] bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-[#16221c]">
               Pencarian langsung pada {bookings.rows.length.toLocaleString("id-ID")} baris reservasi
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#5d6a62]">
               Klik skenario cepat atau ubah tanggal/angka — simulasi dan hasil langsung diperbarui otomatis.
             </p>
           </div>
@@ -408,7 +408,7 @@ export default function SimulatorTab({ analysis }: Props) {
                 setDateSingle("2016-07-15");
                 setTraceMode("lower");
               }}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800"
+              className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 font-medium text-[#2d3b34] hover:border-[#1a3a2f] hover:text-[#16221c]"
             >
               2016-07-15
             </button>
@@ -421,7 +421,7 @@ export default function SimulatorTab({ analysis }: Props) {
                 setDateEnd("2016-07-07");
                 setTraceMode("lower");
               }}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800"
+              className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 font-medium text-[#2d3b34] hover:border-[#1a3a2f] hover:text-[#16221c]"
             >
               1–7 Jul 2016
             </button>
@@ -434,7 +434,7 @@ export default function SimulatorTab({ analysis }: Props) {
                 setLeadEnd(60);
                 setTraceMode("lower");
               }}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800"
+              className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 font-medium text-[#2d3b34] hover:border-[#1a3a2f] hover:text-[#16221c]"
             >
               Lead Time 30–60 hr
             </button>
@@ -442,8 +442,8 @@ export default function SimulatorTab({ analysis }: Props) {
               onClick={() => setSpecialScenario("best")}
               className={`rounded-lg border px-2.5 py-1 font-medium ${
                 specialScenario === "best"
-                  ? "border-teal-700 bg-teal-50 text-teal-900"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-600"
+                  ? "border-[#1a3a2f] bg-[#edf4ef] text-[#16221c]"
+                  : "border-[#d4cec0] bg-[#faf8f3] text-[#2d3b34] hover:border-[#1a3a2f]"
               }`}
             >
               Best Case
@@ -452,8 +452,8 @@ export default function SimulatorTab({ analysis }: Props) {
               onClick={() => setSpecialScenario("worst")}
               className={`rounded-lg border px-2.5 py-1 font-medium ${
                 specialScenario === "worst"
-                  ? "border-rose-700 bg-rose-50 text-rose-900"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-600"
+                  ? "border-[#b93829] bg-[#fdf5f3] text-[#9f2d2d]"
+                  : "border-[#d4cec0] bg-[#faf8f3] text-[#2d3b34] hover:border-[#b93829]"
               }`}
             >
               Worst Case
@@ -461,8 +461,8 @@ export default function SimulatorTab({ analysis }: Props) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-4 border-t border-slate-100 pt-4 text-xs">
-          <label className="text-slate-600">
+        <div className="mt-4 flex flex-wrap items-end gap-4 border-t border-[#ece7dc] pt-4 text-xs">
+          <label className="text-[#5d6a62]">
             Kunci urut
             <select
               value={keyType}
@@ -470,14 +470,14 @@ export default function SimulatorTab({ analysis }: Props) {
                 setSpecialScenario("none");
                 setKeyType(e.target.value as "arrival_date" | "lead_time");
               }}
-              className="mt-1 block rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+              className="mt-1 block rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
             >
               <option value="arrival_date">Tanggal Kedatangan</option>
               <option value="lead_time">Lead Time (hari)</option>
             </select>
           </label>
 
-          <label className="text-slate-600">
+          <label className="text-[#5d6a62]">
             Mode
             <select
               value={mode}
@@ -485,7 +485,7 @@ export default function SimulatorTab({ analysis }: Props) {
                 setSpecialScenario("none");
                 setMode(e.target.value as "range" | "single");
               }}
-              className="mt-1 block rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+              className="mt-1 block rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
             >
               <option value="range">Rentang (Range)</option>
               <option value="single">Satu Nilai (Single)</option>
@@ -496,7 +496,7 @@ export default function SimulatorTab({ analysis }: Props) {
             (keyType === "arrival_date" ? (
               mode === "range" ? (
                 <>
-                  <label className="text-slate-600">
+                  <label className="text-[#5d6a62]">
                     Dari tanggal
                     <input
                       type="date"
@@ -504,10 +504,10 @@ export default function SimulatorTab({ analysis }: Props) {
                       max={analysis.meta.max_date}
                       value={dateStart}
                       onChange={(e) => setDateStart(e.target.value)}
-                      className="mt-1 block rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900"
+                      className="mt-1 block rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
                     />
                   </label>
-                  <label className="text-slate-600">
+                  <label className="text-[#5d6a62]">
                     Sampai tanggal
                     <input
                       type="date"
@@ -515,12 +515,12 @@ export default function SimulatorTab({ analysis }: Props) {
                       max={analysis.meta.max_date}
                       value={dateEnd}
                       onChange={(e) => setDateEnd(e.target.value)}
-                      className="mt-1 block rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900"
+                      className="mt-1 block rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
                     />
                   </label>
                 </>
               ) : (
-                <label className="text-slate-600">
+                <label className="text-[#5d6a62]">
                   Target tanggal
                   <input
                     type="date"
@@ -528,47 +528,47 @@ export default function SimulatorTab({ analysis }: Props) {
                     max={analysis.meta.max_date}
                     value={dateSingle}
                     onChange={(e) => setDateSingle(e.target.value)}
-                    className="mt-1 block rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900"
+                    className="mt-1 block rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-semibold text-[#16221c]"
                   />
                 </label>
               )
             ) : mode === "range" ? (
               <>
-                <label className="text-slate-600">
+                <label className="text-[#5d6a62]">
                   Min (hari)
                   <NumericInput
                     min={analysis.meta.min_lead}
                     value={leadStart}
                     onChange={setLeadStart}
-                    className="mt-1 block w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-semibold text-slate-900"
+                    className="mt-1 block w-24 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-mono font-semibold text-[#16221c]"
                   />
                 </label>
-                <label className="text-slate-600">
+                <label className="text-[#5d6a62]">
                   Maks (hari)
                   <NumericInput
                     min={analysis.meta.min_lead}
                     value={leadEnd}
                     onChange={setLeadEnd}
-                    className="mt-1 block w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-semibold text-slate-900"
+                    className="mt-1 block w-24 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-mono font-semibold text-[#16221c]"
                   />
                 </label>
               </>
             ) : (
-              <label className="text-slate-600">
+              <label className="text-[#5d6a62]">
                 Target (hari)
                 <NumericInput
                   min={analysis.meta.min_lead}
                   value={leadSingle}
                   onChange={setLeadSingle}
-                  className="mt-1 block w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-semibold text-slate-900"
+                  className="mt-1 block w-24 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1.5 font-mono font-semibold text-[#16221c]"
                 />
               </label>
             ))}
 
-          <label className="ml-auto w-full text-slate-600 sm:w-52">
+          <label className="ml-auto w-full text-[#5d6a62] sm:w-52">
             <div className="flex justify-between font-semibold">
               <span>Sub-dataset (n)</span>
-              <span className="font-mono text-teal-800">{nSubset.toLocaleString("id-ID")}</span>
+              <span className="font-mono text-[#1a3a2f]">{nSubset.toLocaleString("id-ID")}</span>
             </div>
             <input
               type="range"
@@ -577,7 +577,7 @@ export default function SimulatorTab({ analysis }: Props) {
               step={100}
               value={nSubset}
               onChange={(e) => setNSubset(Number(e.target.value))}
-              className="mt-2 w-full accent-teal-700"
+              className="mt-2 w-full accent-[#1a3a2f]"
             />
           </label>
         </div>
@@ -587,53 +587,53 @@ export default function SimulatorTab({ analysis }: Props) {
         <>
           {/* Compact Metrics Strip */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-              <div className="text-xs text-slate-500">Booking ditemukan</div>
-              <div className="mt-0.5 text-xl font-bold text-slate-900">
+            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+              <div className="text-xs text-[#5d6a62]">Booking ditemukan</div>
+              <div className="mt-0.5 text-xl font-bold text-[#16221c]">
                 {result.rows.length.toLocaleString("id-ID")} baris
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-[#6d7a72]">
                 Indeks [{result.lIt.toLocaleString("id-ID")} : {result.rIt.toLocaleString("id-ID")})
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-              <div className="text-xs text-slate-500">Langkah pencarian</div>
-              <div className="mt-0.5 text-xl font-bold text-teal-800">
+            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+              <div className="text-xs text-[#5d6a62]">Langkah pencarian</div>
+              <div className="mt-0.5 text-xl font-bold text-[#1a3a2f]">
                 {result.modeUsed === "range" ? `${result.rangeComps} cek` : `${result.compsSingle} cek`}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-[#6d7a72]">
                 {result.modeUsed === "range"
                   ? `${result.lbSteps.length - 1} batas awal + ${result.ubSteps.length - 1} batas akhir`
                   : "Exact match pada n baris"}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-              <div className="text-xs text-slate-500">Rata-rata ADR hasil</div>
-              <div className="mt-0.5 text-xl font-bold text-slate-900">
+            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+              <div className="text-xs text-[#5d6a62]">Rata-rata ADR hasil</div>
+              <div className="mt-0.5 text-xl font-bold text-[#16221c]">
                 {summaryStats.count > 0 ? summaryStats.avgAdr.toFixed(2) : "-"}
               </div>
-              <div className="text-[11px] text-slate-500">Tarif rata-rata / malam</div>
+              <div className="text-[11px] text-[#6d7a72]">Tarif rata-rata / malam</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-              <div className="text-xs text-slate-500">Iteratif vs Rekursif</div>
-              <div className="mt-0.5 text-xl font-bold text-emerald-700">100% Sama</div>
-              <div className="text-[11px] text-slate-500">{result.simLabel}</div>
+            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+              <div className="text-xs text-[#5d6a62]">Iteratif vs Rekursif</div>
+              <div className="mt-0.5 text-xl font-bold text-[#15803d]">100% Sama</div>
+              <div className="text-[11px] text-[#6d7a72]">{result.simLabel}</div>
             </div>
           </div>
 
           {/* 2. Interactive Visual Zoom-In Explorer */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="rounded-xl border border-[#dcd6c8] bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-[#16221c]">
                   Jejak Pencarian Interaktif (Zoom ke Data Nyata)
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#5d6a62]">
                   Tekan <strong>Putar</strong> atau <strong>Berikutnya</strong> untuk melihat Binary Search mempersempit {result.totalN.toLocaleString("id-ID")} baris hotel langkah demi langkah.
                 </p>
               </div>
 
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+              <div className="inline-flex rounded-lg border border-[#dcd6c8] bg-[#f4f1ea] p-0.5 text-xs">
                 <button
                   onClick={() => {
                     setPlaying(false);
@@ -641,7 +641,7 @@ export default function SimulatorTab({ analysis }: Props) {
                     setCurStep(0);
                   }}
                   className={`rounded-md px-2.5 py-1 font-semibold ${
-                    traceMode === "lower" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    traceMode === "lower" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62]"
                   }`}
                 >
                   Cari Batas Awal
@@ -653,7 +653,7 @@ export default function SimulatorTab({ analysis }: Props) {
                     setCurStep(0);
                   }}
                   className={`rounded-md px-2.5 py-1 font-semibold ${
-                    traceMode === "upper" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    traceMode === "upper" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62]"
                   }`}
                 >
                   Cari Batas Akhir
@@ -665,7 +665,7 @@ export default function SimulatorTab({ analysis }: Props) {
                     setCurStep(0);
                   }}
                   className={`rounded-md px-2.5 py-1 font-semibold ${
-                    traceMode === "exact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    traceMode === "exact" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62]"
                   }`}
                 >
                   Exact Match
@@ -680,7 +680,7 @@ export default function SimulatorTab({ analysis }: Props) {
                   if (curStep >= activeSteps.length - 1) setCurStep(0);
                   setPlaying((p) => !p);
                 }}
-                className="rounded-lg bg-teal-700 px-4 py-1.5 font-semibold text-white hover:bg-teal-800"
+                className="rounded-lg bg-[#1a3a2f] px-4 py-1.5 font-semibold text-[#f4f1ea] hover:bg-[#234d3f]"
               >
                 {playing ? "Jeda" : "Putar"}
               </button>
@@ -689,7 +689,7 @@ export default function SimulatorTab({ analysis }: Props) {
                   setPlaying(false);
                   setCurStep(0);
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
               >
                 Awal
               </button>
@@ -698,7 +698,7 @@ export default function SimulatorTab({ analysis }: Props) {
                   setPlaying(false);
                   setCurStep((c) => Math.max(0, c - 1));
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
               >
                 Sebelumnya
               </button>
@@ -707,7 +707,7 @@ export default function SimulatorTab({ analysis }: Props) {
                   setPlaying(false);
                   setCurStep((c) => Math.min(activeSteps.length - 1, c + 1));
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
               >
                 Berikutnya
               </button>
@@ -716,12 +716,12 @@ export default function SimulatorTab({ analysis }: Props) {
                   setPlaying(false);
                   setCurStep(activeSteps.length - 1);
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 font-medium text-[#2d3b34] hover:border-[#1a3a2f]"
               >
                 Akhir
               </button>
 
-              <label className="ml-2 flex items-center gap-2 text-slate-600">
+              <label className="ml-2 flex items-center gap-2 text-[#5d6a62]">
                 Kecepatan
                 <input
                   type="range"
@@ -730,21 +730,21 @@ export default function SimulatorTab({ analysis }: Props) {
                   step={100}
                   value={speedMs}
                   onChange={(e) => setSpeedMs(Number(e.target.value))}
-                  className="w-20 accent-teal-700"
+                  className="w-20 accent-[#1a3a2f]"
                 />
               </label>
 
               <div className="ml-auto flex items-center gap-2">
-                <span className="font-mono text-slate-500">
+                <span className="font-mono text-[#5d6a62]">
                   Langkah {step.step} / {activeSteps.length}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-bold ${
                     step.status === "FOUND"
-                      ? "bg-emerald-100 text-emerald-800"
+                      ? "bg-[#e6f4ea] text-[#15803d]"
                       : step.status === "NOT_FOUND"
-                      ? "bg-rose-100 text-rose-800"
-                      : "bg-sky-100 text-sky-800"
+                      ? "bg-[#fdf5f3] text-[#9f2d2d]"
+                      : "bg-[#edf4ef] text-[#1a3a2f]"
                   }`}
                 >
                   {step.status}
@@ -752,13 +752,13 @@ export default function SimulatorTab({ analysis }: Props) {
               </div>
             </div>
 
-            {/* Active Search Range Bar + Linear vs Binary Comparison Banner */}
+            {/* Active Search Range Bar */}
             <div className="mt-4">
-              <div className="relative h-7 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              <div className="relative h-7 overflow-hidden rounded-lg border border-[#dcd6c8] bg-[#f4f1ea]">
                 {step.activeLen > 0 && (
                   <>
                     <div
-                      className="absolute bottom-0 top-0 border-l-2 border-r-2 border-teal-700 bg-teal-500/20 transition-all duration-200"
+                      className="absolute bottom-0 top-0 border-l-2 border-r-2 border-[#1a3a2f] bg-[#1a3a2f]/15 transition-all duration-200"
                       style={{
                         left: `${(step.low / Math.max(result.totalN, 1)) * 100}%`,
                         width: `${Math.max((step.activeLen / Math.max(result.totalN, 1)) * 100, 1)}%`,
@@ -766,7 +766,7 @@ export default function SimulatorTab({ analysis }: Props) {
                     />
                     {step.mid >= 0 && (
                       <div
-                        className="absolute bottom-0 top-0 w-1 bg-amber-500 transition-all duration-200"
+                        className="absolute bottom-0 top-0 w-1 bg-[#b45309] transition-all duration-200"
                         style={{ left: `${(step.mid / Math.max(result.totalN, 1)) * 100}%` }}
                       />
                     )}
@@ -774,19 +774,19 @@ export default function SimulatorTab({ analysis }: Props) {
                 )}
               </div>
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-slate-600">
-                  Sisa ruang dicek: <strong className="text-slate-900">{step.activeLen.toLocaleString("id-ID")} baris</strong>{" "}
-                  (<strong className="text-teal-700">{eliminatedPct}%</strong> data sudah dibuang!)
+                <span className="text-[#5d6a62]">
+                  Sisa ruang dicek: <strong className="text-[#16221c]">{step.activeLen.toLocaleString("id-ID")} baris</strong>{" "}
+                  (<strong className="text-[#1a3a2f]">{eliminatedPct}%</strong> data sudah dibuang!)
                 </span>
-                <span className="text-slate-500">
-                  Target dicari: <strong className="font-mono text-slate-900">{fmtVal(targetForTrace)}</strong>
+                <span className="text-[#5d6a62]">
+                  Target dicari: <strong className="font-mono text-[#16221c]">{fmtVal(targetForTrace)}</strong>
                 </span>
               </div>
             </div>
 
             {/* REAL DATA SNAPSHOT CARDS AROUND LOW / MID / HIGH */}
             <div className="mt-4">
-              <div className="mb-2 text-xs font-semibold text-slate-700">
+              <div className="mb-2 text-xs font-semibold text-[#35423b]">
                 Cuplikan baris data nyata yang sedang diperiksa (indeks low &rarr; mid &rarr; high):
               </div>
               <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -801,32 +801,32 @@ export default function SimulatorTab({ analysis }: Props) {
                       key={`${item.role}-${item.idx}`}
                       className={`rounded-lg border p-2.5 text-xs transition ${
                         isFound
-                          ? "border-emerald-600 bg-emerald-50"
+                          ? "border-[#15803d] bg-[#e6f4ea]"
                           : isMid
-                          ? "border-teal-700 bg-teal-50/70 ring-1 ring-teal-700/20"
-                          : "border-slate-200 bg-slate-50/70"
+                          ? "border-[#1a3a2f] bg-[#edf4ef] ring-1 ring-[#1a3a2f]/20"
+                          : "border-[#dcd6c8] bg-[#faf8f3]"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-[10px] text-slate-500">#{item.idx.toLocaleString("id-ID")}</span>
+                        <span className="font-mono text-[10px] text-[#5d6a62]">#{item.idx.toLocaleString("id-ID")}</span>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                             isFound
-                              ? "bg-emerald-600 text-white"
+                              ? "bg-[#15803d] text-white"
                               : isMid
-                              ? "bg-teal-700 text-white"
+                              ? "bg-[#1a3a2f] text-[#f4f1ea]"
                               : item.role === "low"
-                              ? "bg-sky-100 text-sky-800"
+                              ? "bg-[#e3ece7] text-[#1a3a2f]"
                               : item.role === "high"
-                              ? "bg-purple-100 text-purple-800"
-                              : "bg-slate-200 text-slate-700"
+                              ? "bg-[#efe7dc] text-[#7c4a1e]"
+                              : "bg-[#e8e3d8] text-[#46534b]"
                           }`}
                         >
                           {isFound ? "KETEMU" : isMid ? "MID (DICEK)" : item.role === "low" ? "LOW" : item.role === "high" ? "HIGH" : "DEKAT MID"}
                         </span>
                       </div>
-                      <div className="mt-1.5 font-mono text-sm font-bold text-slate-900">{valDisp}</div>
-                      <div className="mt-0.5 truncate text-[11px] text-slate-600">
+                      <div className="mt-1.5 font-mono text-sm font-bold text-[#16221c]">{valDisp}</div>
+                      <div className="mt-0.5 truncate text-[11px] text-[#5d6a62]">
                         {bookings.hotels[row[0]]} · ADR {row[5].toFixed(0)}
                       </div>
                     </div>
@@ -836,32 +836,32 @@ export default function SimulatorTab({ analysis }: Props) {
             </div>
 
             {/* Step Explanation Box */}
-            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-900 px-3.5 py-2.5 font-mono text-xs text-slate-100">
+            <div className="mt-3 rounded-lg border border-[#293d33] bg-[#14201a] px-3.5 py-2.5 font-mono text-xs text-[#edf2ef]">
               {step.note}
             </div>
 
             {/* Live Memory: Iteratif vs Rekursif */}
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 text-xs">
-                <div className="font-bold text-teal-800">Iteratif — 3 Variabel Tetap O(1)</div>
-                <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-slate-700">
+              <div className="rounded-lg border border-[#dcd6c8] bg-[#faf8f3] p-3.5 text-xs">
+                <div className="font-bold text-[#1a3a2f]">Iteratif — 3 Variabel Tetap O(1)</div>
+                <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-[#35423b]">
                   <span>low = <strong>{step.low}</strong></span>
                   <span>mid = <strong>{step.mid >= 0 ? step.mid : "-"}</strong></span>
                   <span>high = <strong>{step.high}</strong></span>
                 </div>
               </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3.5 text-xs">
-                <div className="font-bold text-rose-800">
+              <div className="rounded-lg border border-[#e7c4bc] bg-[#fdf5f3] p-3.5 text-xs">
+                <div className="font-bold text-[#9f2d2d]">
                   Rekursif — Tumpukan Call Stack ({stackSlice.length} frame) O(log n)
                 </div>
-                <div className="mt-1.5 flex max-h-16 flex-wrap gap-1 overflow-y-auto font-mono text-[10px] text-rose-900">
+                <div className="mt-1.5 flex max-h-16 flex-wrap gap-1 overflow-y-auto font-mono text-[10px] text-[#9f2d2d]">
                   {stackSlice.map((st, idx) => (
                     <span
                       key={st.step}
                       className={`rounded border px-1.5 py-0.5 ${
                         idx === stackSlice.length - 1
-                          ? "border-amber-500 bg-amber-50 font-bold"
-                          : "border-rose-200 bg-white"
+                          ? "border-[#b45309] bg-[#fef3c7] font-bold text-[#78350f]"
+                          : "border-[#e7c4bc] bg-white"
                       }`}
                     >
                       #{st.step}({st.low}..{st.high})
@@ -874,15 +874,15 @@ export default function SimulatorTab({ analysis }: Props) {
 
           {/* 3. Real Filtered Results + Bar Chart + Table */}
           {result.rows.length > 0 && (
-            <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+            <section className="space-y-4 rounded-xl border border-[#dcd6c8] bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <label className="font-semibold text-slate-700">
+                  <label className="font-semibold text-[#35423b]">
                     Hotel
                     <select
                       value={selectedHotel}
                       onChange={(e) => setSelectedHotel(e.target.value)}
-                      className="ml-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1"
+                      className="ml-2 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 text-[#16221c]"
                     >
                       <option value="ALL">Semua</option>
                       {bookings.hotels.map((h) => (
@@ -892,26 +892,26 @@ export default function SimulatorTab({ analysis }: Props) {
                       ))}
                     </select>
                   </label>
-                  <label className="font-semibold text-slate-700">
+                  <label className="font-semibold text-[#35423b]">
                     Status
                     <select
                       value={cancelFilter}
                       onChange={(e) => setCancelFilter(e.target.value as "ALL" | "0" | "1")}
-                      className="ml-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1"
+                      className="ml-2 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 text-[#16221c]"
                     >
                       <option value="ALL">Semua</option>
                       <option value="0">Aktif (0)</option>
                       <option value="1">Canceled (1)</option>
                     </select>
                   </label>
-                  <span className="text-slate-500">
+                  <span className="text-[#5d6a62]">
                     Revenue: <strong>{summaryStats.estRevenue.toLocaleString("id-ID", { maximumFractionDigits: 2 })}</strong>
                   </span>
                 </div>
 
                 <button
                   onClick={downloadCsv}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#16221c] hover:border-[#1a3a2f]"
                 >
                   Unduh CSV ({summaryStats.count.toLocaleString("id-ID")})
                 </button>
@@ -934,13 +934,13 @@ export default function SimulatorTab({ analysis }: Props) {
                 </div>
               )}
 
-              <details className="rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5">
-                <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+              <details className="rounded-lg border border-[#dcd6c8] bg-[#faf8f3] px-3.5 py-2.5">
+                <summary className="cursor-pointer text-xs font-semibold text-[#16221c]">
                   Lihat tabel data hasil pencarian (100 dari {filteredRows.length.toLocaleString("id-ID")} baris)
                 </summary>
-                <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <div className="mt-3 overflow-x-auto rounded-lg border border-[#dcd6c8] bg-white">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 font-bold text-slate-600">
+                    <thead className="bg-[#f4f1ea] font-bold text-[#46534b]">
                       <tr>
                         <th className="px-3 py-2">Hotel</th>
                         <th className="px-3 py-2">Tanggal</th>
@@ -951,7 +951,7 @@ export default function SimulatorTab({ analysis }: Props) {
                         <th className="px-3 py-2">Segmen</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-[#ece7dc] text-[#35423b]">
                       {filteredRows.slice(0, 100).map((r, idx) => (
                         <tr key={idx}>
                           <td className="px-3 py-1.5 font-medium">{bookings.hotels[r[0]]}</td>
@@ -962,7 +962,7 @@ export default function SimulatorTab({ analysis }: Props) {
                           <td className="px-3 py-1.5">
                             <span
                               className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                                r[6] === 1 ? "bg-rose-100 text-rose-800" : "bg-emerald-100 text-emerald-800"
+                                r[6] === 1 ? "bg-[#fdf5f3] text-[#9f2d2d]" : "bg-[#e6f4ea] text-[#15803d]"
                               }`}
                             >
                               {r[6] === 1 ? "Canceled" : "Aktif"}

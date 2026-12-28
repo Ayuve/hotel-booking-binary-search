@@ -57,7 +57,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         label: "IQR Q25 Iteratif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_it_q25_ns / 1000).toFixed(4) })),
         borderColor: "transparent",
-        backgroundColor: "rgba(15, 118, 110, 0.14)",
+        backgroundColor: "rgba(26, 58, 47, 0.14)",
         pointRadius: 0,
         fill: "+1",
       },
@@ -65,15 +65,15 @@ export default function BenchmarkTab({ analysis }: Props) {
         label: "IQR Q75 Iteratif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_it_q75_ns / 1000).toFixed(4) })),
         borderColor: "transparent",
-        backgroundColor: "rgba(15, 118, 110, 0.14)",
+        backgroundColor: "rgba(26, 58, 47, 0.14)",
         pointRadius: 0,
         fill: false,
       },
       {
         label: "Worst Iteratif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_it_ns / 1000).toFixed(4) })),
-        borderColor: "#0f766e",
-        backgroundColor: "#0f766e",
+        borderColor: "#1a3a2f",
+        backgroundColor: "#1a3a2f",
         borderWidth: 2.5,
         tension: 0.15,
       },
@@ -81,7 +81,7 @@ export default function BenchmarkTab({ analysis }: Props) {
         label: "IQR Q25 Rekursif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_rec_q25_ns / 1000).toFixed(4) })),
         borderColor: "transparent",
-        backgroundColor: "rgba(220, 38, 38, 0.12)",
+        backgroundColor: "rgba(185, 56, 41, 0.12)",
         pointRadius: 0,
         fill: "+1",
       },
@@ -89,31 +89,31 @@ export default function BenchmarkTab({ analysis }: Props) {
         label: "IQR Q75 Rekursif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_rec_q75_ns / 1000).toFixed(4) })),
         borderColor: "transparent",
-        backgroundColor: "rgba(220, 38, 38, 0.12)",
+        backgroundColor: "rgba(185, 56, 41, 0.12)",
         pointRadius: 0,
         fill: false,
       },
       {
         label: "Worst Rekursif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.worst_rec_ns / 1000).toFixed(4) })),
-        borderColor: "#dc2626",
-        backgroundColor: "#dc2626",
+        borderColor: "#b93829",
+        backgroundColor: "#b93829",
         borderWidth: 2.5,
         tension: 0.15,
       },
       {
         label: "Best Iteratif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.best_it_ns / 1000).toFixed(4) })),
-        borderColor: "#0284c7",
-        backgroundColor: "#0284c7",
+        borderColor: "#4f7a65",
+        backgroundColor: "#4f7a65",
         borderDash: [5, 4],
         borderWidth: 1.8,
       },
       {
         label: "Best Rekursif",
         data: benchDate.map((r) => ({ x: r.n, y: +(r.best_rec_ns / 1000).toFixed(4) })),
-        borderColor: "#9333ea",
-        backgroundColor: "#9333ea",
+        borderColor: "#c28445",
+        backgroundColor: "#c28445",
         borderDash: [5, 4],
         borderWidth: 1.8,
       },
@@ -125,31 +125,31 @@ export default function BenchmarkTab({ analysis }: Props) {
       {
         label: "Average Iteratif",
         data: benchLead.map((r) => ({ x: r.n, y: +(r.avg_it_ns / 1000).toFixed(4) })),
-        borderColor: "#0284c7",
-        backgroundColor: "#0284c7",
+        borderColor: "#4f7a65",
+        backgroundColor: "#4f7a65",
         borderDash: [5, 4],
         borderWidth: 1.8,
       },
       {
         label: "Average Rekursif",
         data: benchLead.map((r) => ({ x: r.n, y: +(r.avg_rec_ns / 1000).toFixed(4) })),
-        borderColor: "#9333ea",
-        backgroundColor: "#9333ea",
+        borderColor: "#c28445",
+        backgroundColor: "#c28445",
         borderDash: [5, 4],
         borderWidth: 1.8,
       },
       {
         label: "Range Iteratif",
         data: benchLead.map((r) => ({ x: r.n, y: +(r.range_it_ns / 1000).toFixed(4) })),
-        borderColor: "#0f766e",
-        backgroundColor: "#0f766e",
+        borderColor: "#1a3a2f",
+        backgroundColor: "#1a3a2f",
         borderWidth: 2.5,
       },
       {
         label: "Range Rekursif",
         data: benchLead.map((r) => ({ x: r.n, y: +(r.range_rec_ns / 1000).toFixed(4) })),
-        borderColor: "#dc2626",
-        backgroundColor: "#dc2626",
+        borderColor: "#b93829",
+        backgroundColor: "#b93829",
         borderWidth: 2.5,
       },
     ],
@@ -161,14 +161,14 @@ export default function BenchmarkTab({ analysis }: Props) {
         type: "scatter" as const,
         label: "Uji Iteratif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_it_ns / 1000).toFixed(4) })),
-        backgroundColor: "#0f766e",
+        backgroundColor: "#1a3a2f",
         pointRadius: 4,
       },
       {
         type: "line" as const,
         label: `Fit It (R²=${activeBench.fit_it.r2.toFixed(3)})`,
         data: recs.map((r, i) => ({ x: r.n, y: activeBench.fit_it.pred_us[i] })),
-        borderColor: "#0f766e",
+        borderColor: "#1a3a2f",
         borderWidth: 2,
         pointRadius: 0,
       },
@@ -176,14 +176,14 @@ export default function BenchmarkTab({ analysis }: Props) {
         type: "scatter" as const,
         label: "Uji Rekursif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_rec_ns / 1000).toFixed(4) })),
-        backgroundColor: "#dc2626",
+        backgroundColor: "#b93829",
         pointRadius: 4,
       },
       {
         type: "line" as const,
         label: `Fit Rec (R²=${activeBench.fit_rec.r2.toFixed(3)})`,
         data: recs.map((r, i) => ({ x: r.n, y: activeBench.fit_rec.pred_us[i] })),
-        borderColor: "#dc2626",
+        borderColor: "#b93829",
         borderWidth: 2,
         pointRadius: 0,
       },
@@ -195,22 +195,22 @@ export default function BenchmarkTab({ analysis }: Props) {
       {
         label: "Linear O(n)",
         data: recs.map((r) => ({ x: r.n, y: +(r.linear_ns / 1000).toFixed(4) })),
-        borderColor: "#64748b",
-        backgroundColor: "#64748b",
+        borderColor: "#6d7a72",
+        backgroundColor: "#6d7a72",
         borderWidth: 2,
       },
       {
         label: "Binary Rekursif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_rec_ns / 1000).toFixed(4) })),
-        borderColor: "#dc2626",
-        backgroundColor: "#dc2626",
+        borderColor: "#b93829",
+        backgroundColor: "#b93829",
         borderWidth: 2,
       },
       {
         label: "Binary Iteratif",
         data: recs.map((r) => ({ x: r.n, y: +(r.worst_it_ns / 1000).toFixed(4) })),
-        borderColor: "#0f766e",
-        backgroundColor: "#0f766e",
+        borderColor: "#1a3a2f",
+        backgroundColor: "#1a3a2f",
         borderWidth: 2.5,
       },
     ],
@@ -221,15 +221,15 @@ export default function BenchmarkTab({ analysis }: Props) {
       {
         label: "Iteratif O(1)",
         data: recs.map((r) => ({ x: r.n, y: r.mem_it_bytes })),
-        borderColor: "#0f766e",
-        backgroundColor: "#0f766e",
+        borderColor: "#1a3a2f",
+        backgroundColor: "#1a3a2f",
         borderWidth: 2.5,
       },
       {
         label: "Rekursif O(log n)",
         data: recs.map((r) => ({ x: r.n, y: r.mem_rec_bytes })),
-        borderColor: "#dc2626",
-        backgroundColor: "#dc2626",
+        borderColor: "#b93829",
+        backgroundColor: "#b93829",
         borderWidth: 2.5,
       },
     ],
@@ -241,7 +241,7 @@ export default function BenchmarkTab({ analysis }: Props) {
       {
         label: "Sisa Baris Valid",
         data: analysis.cleaning_report.map((r) => r.sisa_baris),
-        backgroundColor: "#0f766e",
+        backgroundColor: "#1a3a2f",
         borderRadius: 4,
       },
     ],
@@ -259,8 +259,8 @@ export default function BenchmarkTab({ analysis }: Props) {
                 analysis.eda.monthly_by_hotel.find((x) => x.ym === ym && x.hotel === "City Hotel")
                   ?.jumlah ?? 0
             ),
-            borderColor: "#0f766e",
-            backgroundColor: "#0f766e",
+            borderColor: "#1a3a2f",
+            backgroundColor: "#1a3a2f",
             tension: 0.2,
           },
           {
@@ -270,8 +270,8 @@ export default function BenchmarkTab({ analysis }: Props) {
                 analysis.eda.monthly_by_hotel.find((x) => x.ym === ym && x.hotel === "Resort Hotel")
                   ?.jumlah ?? 0
             ),
-            borderColor: "#0284c7",
-            backgroundColor: "#0284c7",
+            borderColor: "#c28445",
+            backgroundColor: "#c28445",
             tension: 0.2,
           },
         ],
@@ -282,8 +282,8 @@ export default function BenchmarkTab({ analysis }: Props) {
           {
             label: "Total Booking",
             data: analysis.eda.monthly_total.map((m) => m.jumlah),
-            borderColor: "#1d4ed8",
-            backgroundColor: "#1d4ed8",
+            borderColor: "#1a3a2f",
+            backgroundColor: "#1a3a2f",
             tension: 0.2,
           },
         ],
@@ -295,12 +295,12 @@ export default function BenchmarkTab({ analysis }: Props) {
       {
         label: "Tidak Cancel (0)",
         data: analysis.eda.lead_hist.map((h) => h.tidak_cancel),
-        backgroundColor: "rgba(15, 118, 110, 0.72)",
+        backgroundColor: "rgba(26, 58, 47, 0.80)",
       },
       {
         label: "Canceled (1)",
         data: analysis.eda.lead_hist.map((h) => h.canceled),
-        backgroundColor: "rgba(220, 38, 38, 0.65)",
+        backgroundColor: "rgba(185, 56, 41, 0.72)",
       },
     ],
   };
@@ -309,35 +309,35 @@ export default function BenchmarkTab({ analysis }: Props) {
     <div className="space-y-5">
       {/* Compact Key Summary Row */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <div className="text-xs text-slate-500">Kurva O(log n) Iteratif</div>
-          <div className="mt-0.5 text-lg font-bold text-teal-800">R² = {activeBench.fit_it.r2.toFixed(4)}</div>
-          <div className="text-[11px] text-slate-500">Slope {activeBench.fit_it.slope.toFixed(3)} µs/bit</div>
+        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+          <div className="text-xs text-[#5d6a62]">Kurva O(log n) Iteratif</div>
+          <div className="mt-0.5 text-lg font-bold text-[#1a3a2f]">R² = {activeBench.fit_it.r2.toFixed(4)}</div>
+          <div className="text-[11px] text-[#6d7a72]">Slope {activeBench.fit_it.slope.toFixed(3)} µs/bit</div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <div className="text-xs text-slate-500">Kurva O(log n) Rekursif</div>
-          <div className="mt-0.5 text-lg font-bold text-rose-700">R² = {activeBench.fit_rec.r2.toFixed(4)}</div>
-          <div className="text-[11px] text-slate-500">Slope {activeBench.fit_rec.slope.toFixed(3)} µs/bit</div>
+        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+          <div className="text-xs text-[#5d6a62]">Kurva O(log n) Rekursif</div>
+          <div className="mt-0.5 text-lg font-bold text-[#b93829]">R² = {activeBench.fit_rec.r2.toFixed(4)}</div>
+          <div className="text-[11px] text-[#6d7a72]">Slope {activeBench.fit_rec.slope.toFixed(3)} µs/bit</div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <div className="text-xs text-slate-500">Percepatan vs Linear</div>
-          <div className="mt-0.5 text-lg font-bold text-slate-900">
+        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+          <div className="text-xs text-[#5d6a62]">Percepatan vs Linear</div>
+          <div className="mt-0.5 text-lg font-bold text-[#16221c]">
             {lastRec.speedup.toLocaleString("id-ID")}x
           </div>
-          <div className="text-[11px] text-slate-500">Pada n = {lastRec.n.toLocaleString("id-ID")}</div>
+          <div className="text-[11px] text-[#6d7a72]">Pada n = {lastRec.n.toLocaleString("id-ID")}</div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <div className="text-xs text-slate-500">Memori Puncak</div>
-          <div className="mt-0.5 text-lg font-bold text-slate-900">
+        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+          <div className="text-xs text-[#5d6a62]">Memori Puncak</div>
+          <div className="mt-0.5 text-lg font-bold text-[#16221c]">
             {lastRec.mem_it_bytes} B vs {lastRec.mem_rec_bytes} B
           </div>
-          <div className="text-[11px] text-slate-500">Iteratif konstan vs Rekursif</div>
+          <div className="text-[11px] text-[#6d7a72]">Iteratif konstan vs Rekursif</div>
         </div>
       </div>
 
       {/* View Switcher + Key Picker */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
+        <div className="inline-flex rounded-lg border border-[#dcd6c8] bg-[#eae5da] p-1 text-xs">
           {[
             { id: "speed", label: "1. Kecepatan & IQR" },
             { id: "fit", label: "2. Kurva O(log n) & Memori" },
@@ -348,8 +348,8 @@ export default function BenchmarkTab({ analysis }: Props) {
               onClick={() => setView(item.id as BenchView)}
               className={`rounded-md px-3 py-1.5 font-semibold transition ${
                 view === item.id
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-[#16221c] shadow-sm"
+                  : "text-[#5d6a62] hover:text-[#16221c]"
               }`}
             >
               {item.label}
@@ -357,12 +357,12 @@ export default function BenchmarkTab({ analysis }: Props) {
           ))}
         </div>
 
-        <label className="flex items-center gap-2 text-xs text-slate-600">
+        <label className="flex items-center gap-2 text-xs text-[#5d6a62]">
           Kunci uji:
           <select
             value={selectedKey}
             onChange={(e) => setSelectedKey(e.target.value as "arrival_date_int" | "lead_time")}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800"
+            className="rounded-lg border border-[#d4cec0] bg-white px-2.5 py-1.5 font-semibold text-[#16221c]"
           >
             <option value="arrival_date_int">arrival_date_int</option>
             <option value="lead_time">lead_time</option>
@@ -373,9 +373,9 @@ export default function BenchmarkTab({ analysis }: Props) {
       {/* View 1: Speed & IQR */}
       {view === "speed" && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-900">Best vs Worst Case (arrival_date_int)</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+            <h3 className="text-sm font-bold text-[#16221c]">Best vs Worst Case (arrival_date_int)</h3>
+            <p className="mt-0.5 text-xs text-[#5d6a62]">
               Garis putus-putus datar saat target langsung ketemu di tengah; bayangan menunjukkan rentang kestabilan (IQR).
             </p>
             <div className="mt-4 h-72">
@@ -399,9 +399,9 @@ export default function BenchmarkTab({ analysis }: Props) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-900">Average &amp; Range Search (lead_time)</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+            <h3 className="text-sm font-bold text-[#16221c]">Average &amp; Range Search (lead_time)</h3>
+            <p className="mt-0.5 text-xs text-[#5d6a62]">
               Waktu pencarian acak dan pencarian rentang nilai. Iteratif konsisten lebih rendah (lebih cepat).
             </p>
             <div className="mt-4 h-72">
@@ -427,9 +427,9 @@ export default function BenchmarkTab({ analysis }: Props) {
       {/* View 2: Fit, Linear vs Binary, Memory */}
       {view === "fit" && (
         <div className="grid gap-5 lg:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-900">Bukti Kurva O(log n)</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+            <h3 className="text-sm font-bold text-[#16221c]">Bukti Kurva O(log n)</h3>
+            <p className="mt-0.5 text-xs text-[#5d6a62]">
               Titik hasil uji mengikuti garis teori logaritmik.
             </p>
             <div className="mt-3 h-64">
@@ -449,9 +449,9 @@ export default function BenchmarkTab({ analysis }: Props) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-900">Binary O(log n) vs Linear O(n)</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+            <h3 className="text-sm font-bold text-[#16221c]">Binary O(log n) vs Linear O(n)</h3>
+            <p className="mt-0.5 text-xs text-[#5d6a62]">
               Pencarian biasa (abu-abu) melonjak ribuan µs, Binary tetap cepat.
             </p>
             <div className="mt-3 h-64">
@@ -470,9 +470,9 @@ export default function BenchmarkTab({ analysis }: Props) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-900">Memori Puncak (tracemalloc)</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+            <h3 className="text-sm font-bold text-[#16221c]">Memori Puncak (tracemalloc)</h3>
+            <p className="mt-0.5 text-xs text-[#5d6a62]">
               Iteratif mendatar ({lastRec.mem_it_bytes} B), Rekursif naik ({lastRec.mem_rec_bytes} B).
             </p>
             <div className="mt-3 h-64">
@@ -497,24 +497,24 @@ export default function BenchmarkTab({ analysis }: Props) {
       {view === "eda" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#5d6a62]">
               Menyaring {analysis.meta.raw_rows.toLocaleString("id-ID")} baris mentah menjadi{" "}
               {analysis.meta.clean_rows.toLocaleString("id-ID")} baris valid.
             </p>
-            <label className="flex items-center gap-2 text-xs text-slate-700">
+            <label className="flex items-center gap-2 text-xs text-[#35423b]">
               <input
                 type="checkbox"
                 checked={splitMonthlyHotel}
                 onChange={(e) => setSplitMonthlyHotel(e.target.checked)}
-                className="accent-teal-700"
+                className="accent-[#1a3a2f]"
               />
               Pisahkan per hotel
             </label>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-slate-900">1. Retensi Cleaning</h3>
+            <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+              <h3 className="text-sm font-bold text-[#16221c]">1. Retensi Cleaning</h3>
               <div className="mt-3 h-60">
                 <Bar
                   data={cleanChartData}
@@ -529,8 +529,8 @@ export default function BenchmarkTab({ analysis }: Props) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-slate-900">2. Volume Bulanan</h3>
+            <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+              <h3 className="text-sm font-bold text-[#16221c]">2. Volume Bulanan</h3>
               <div className="mt-3 h-60">
                 <Line
                   data={monthlyChartData}
@@ -544,8 +544,8 @@ export default function BenchmarkTab({ analysis }: Props) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-slate-900">3. Distribusi Lead Time</h3>
+            <div className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+              <h3 className="text-sm font-bold text-[#16221c]">3. Distribusi Lead Time</h3>
               <div className="mt-3 h-60">
                 <Bar
                   data={leadHistData}
@@ -563,14 +563,14 @@ export default function BenchmarkTab({ analysis }: Props) {
       )}
 
       {/* Collapsible Full Table */}
-      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+      <details className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+        <summary className="cursor-pointer text-xs font-semibold text-[#16221c]">
           Lihat tabel angka benchmark lengkap ({selectedKey}) &amp; audit cleaning (.ipynb)
         </summary>
         <div className="mt-4 space-y-5">
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <div className="overflow-x-auto rounded-lg border border-[#dcd6c8]">
             <table className="w-full text-right font-mono text-xs">
-              <thead className="bg-slate-50 text-slate-600">
+              <thead className="bg-[#f4f1ea] text-[#46534b]">
                 <tr>
                   <th className="px-3 py-2">n</th>
                   <th className="px-3 py-2">Cek</th>
@@ -583,14 +583,14 @@ export default function BenchmarkTab({ analysis }: Props) {
                   <th className="px-3 py-2">Mem Rec (B)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-[#ece7dc] text-[#35423b]">
                 {recs.map((r) => (
                   <tr key={r.n}>
                     <td className="px-3 py-1.5 font-bold">{r.n.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5">{r.comps_iter}</td>
                     <td className="px-3 py-1.5">{r.best_it_ns.toLocaleString("id-ID")}</td>
-                    <td className="px-3 py-1.5 font-semibold text-teal-800">{r.worst_it_ns.toLocaleString("id-ID")}</td>
-                    <td className="px-3 py-1.5 text-rose-700">{r.worst_rec_ns.toLocaleString("id-ID")}</td>
+                    <td className="px-3 py-1.5 font-semibold text-[#1a3a2f]">{r.worst_it_ns.toLocaleString("id-ID")}</td>
+                    <td className="px-3 py-1.5 text-[#b93829]">{r.worst_rec_ns.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5">{r.linear_ns.toLocaleString("id-ID")}</td>
                     <td className="px-3 py-1.5 font-bold">{r.speedup.toLocaleString("id-ID")}x</td>
                     <td className="px-3 py-1.5">{r.mem_it_bytes}</td>
@@ -602,16 +602,16 @@ export default function BenchmarkTab({ analysis }: Props) {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[#dcd6c8]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 font-bold text-slate-600">
+                <thead className="bg-[#f4f1ea] font-bold text-[#46534b]">
                   <tr>
                     <th className="px-3 py-2">Tahap Cleaning</th>
                     <th className="px-3 py-2 text-right">Sisa Baris</th>
                     <th className="px-3 py-2 text-right">Retensi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-[#ece7dc] text-[#35423b]">
                   {analysis.cleaning_report.map((c) => (
                     <tr key={c.tahap}>
                       <td className="px-3 py-1.5">{c.tahap}</td>
@@ -623,16 +623,16 @@ export default function BenchmarkTab({ analysis }: Props) {
               </table>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[#dcd6c8]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 font-bold text-slate-600">
+                <thead className="bg-[#f4f1ea] font-bold text-[#46534b]">
                   <tr>
                     <th className="px-3 py-2">Kolom Missing (Mentah)</th>
                     <th className="px-3 py-2 text-right">Jumlah</th>
                     <th className="px-3 py-2 text-right">Persen</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-[#ece7dc] text-[#35423b]">
                   {analysis.missing_values.map((m) => (
                     <tr key={m.kolom}>
                       <td className="px-3 py-1.5 font-mono">{m.kolom}</td>

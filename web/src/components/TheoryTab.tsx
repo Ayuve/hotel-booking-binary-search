@@ -80,11 +80,11 @@ export default function TheoryTab() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-teal-800">
+      <div className="rounded-xl border border-[#bfd3c5] bg-[#edf4ef] p-5">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#1a3a2f]">
           Kesimpulan Praktis
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-teal-950">
+        <p className="mt-1 text-sm leading-relaxed text-[#16221c]">
           Jika data sudah diurutkan terlebih dahulu, gunakan <strong>Binary Search Iteratif</strong>{" "}
           (beserta <code className="font-mono text-xs">lower_bound</code> dan{" "}
           <code className="font-mono text-xs">upper_bound</code> untuk pencarian rentang). Jumlah
@@ -94,24 +94,24 @@ export default function TheoryTab() {
       </div>
 
       {/* Asymptotic Table */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h3 className="text-base font-bold text-slate-900">
+      <section className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
+        <div className="border-b border-[#dcd6c8] bg-[#faf8f3] px-6 py-4">
+          <h3 className="text-base font-bold text-[#16221c]">
             Perbandingan Kompleksitas Teoretis (Iteratif vs Rekursif)
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-600">
+            <thead className="bg-[#f4f1ea] text-xs font-bold uppercase text-[#46534b]">
               <tr>
                 <th className="px-6 py-3">Aspek</th>
                 <th className="px-6 py-3">Binary Search Iteratif</th>
                 <th className="px-6 py-3">Binary Search Rekursif</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
+            <tbody className="divide-y divide-[#ece7dc] text-[#35423b]">
               <tr>
-                <td className="px-6 py-3 font-semibold text-slate-900">Prinsip Kerja</td>
+                <td className="px-6 py-3 font-semibold text-[#16221c]">Prinsip Kerja</td>
                 <td className="px-6 py-3">
                   Loop <code className="font-mono text-xs">while low &lt;= high</code>, memperbarui indeks di tempat
                 </td>
@@ -120,29 +120,29 @@ export default function TheoryTab() {
                 </td>
               </tr>
               <tr>
-                <td className="px-6 py-3 font-semibold text-slate-900">Relasi / Batas Langkah</td>
+                <td className="px-6 py-3 font-semibold text-[#16221c]">Relasi / Batas Langkah</td>
                 <td className="px-6 py-3">Maksimal ⌊log₂ n⌋ + 1 iterasi</td>
                 <td className="px-6 py-3">
                   T(n) = T(n/2) + c ⇒ Θ(log n) (Master Theorem: a=1, b=2, d=0)
                 </td>
               </tr>
               <tr>
-                <td className="px-6 py-3 font-semibold text-slate-900">Best Case</td>
+                <td className="px-6 py-3 font-semibold text-[#16221c]">Best Case</td>
                 <td className="px-6 py-3">Ω(1) — target tepat di tengah awal</td>
                 <td className="px-6 py-3">Ω(1) — target ditemukan di panggilan ke-1</td>
               </tr>
               <tr>
-                <td className="px-6 py-3 font-semibold text-slate-900">Average &amp; Worst Case</td>
+                <td className="px-6 py-3 font-semibold text-[#16221c]">Average &amp; Worst Case</td>
                 <td className="px-6 py-3">Θ(log n) &amp; O(log n)</td>
                 <td className="px-6 py-3">Θ(log n) &amp; O(log n)</td>
               </tr>
               <tr>
-                <td className="px-6 py-3 font-semibold text-slate-900">Space Complexity</td>
-                <td className="px-6 py-3 font-bold text-teal-700">O(1) — Konstan</td>
-                <td className="px-6 py-3 font-bold text-rose-700">O(log n) — Call stack frame</td>
+                <td className="px-6 py-3 font-semibold text-[#16221c]">Space Complexity</td>
+                <td className="px-6 py-3 font-bold text-[#1a3a2f]">O(1) — Konstan</td>
+                <td className="px-6 py-3 font-bold text-[#b93829]">O(log n) — Call stack frame</td>
               </tr>
               <tr>
-                <td className="px-6 py-3 font-semibold text-slate-900">Overhead Praktis</td>
+                <td className="px-6 py-3 font-semibold text-[#16221c]">Overhead Praktis</td>
                 <td className="px-6 py-3">Sangat rendah (hanya lompatan loop)</td>
                 <td className="px-6 py-3">Lebih tinggi (alokasi stack &amp; return tiap langkah)</td>
               </tr>
@@ -152,11 +152,11 @@ export default function TheoryTab() {
       </section>
 
       {/* Executive Summary matching ipynb Cell 16 */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900">
+      <section className="rounded-xl border border-[#dcd6c8] bg-white p-6">
+        <h3 className="text-base font-bold text-[#16221c]">
           Ringkasan Eksekutif &amp; Rekomendasi Implementasi
         </h3>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#35423b]">
           <li>
             <strong>Integritas Data (Data Hygiene):</strong> Pipeline cleaning menyaring baris anomali (tamu nol, tarif ADR tidak wajar, lama inap 0 malam, dan duplikasi eksak) dari 119.390 menjadi 86.637 baris operasional valid.
           </li>
@@ -173,19 +173,19 @@ export default function TheoryTab() {
       </section>
 
       {/* Code Viewer */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-3.5">
+      <section className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dcd6c8] bg-[#faf8f3] px-6 py-3.5">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Implementasi Kode Inti</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-bold text-[#16221c]">Implementasi Kode Inti</h3>
+            <p className="text-xs text-[#5d6a62]">
               Logika Python (notebook &amp; benchmark) identik dengan logika JavaScript (simulator web).
             </p>
           </div>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+          <div className="inline-flex rounded-lg border border-[#dcd6c8] bg-[#f4f1ea] p-0.5">
             <button
               onClick={() => setLang("python")}
               className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
-                lang === "python" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                lang === "python" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62] hover:text-[#16221c]"
               }`}
             >
               Python (.ipynb)
@@ -193,14 +193,14 @@ export default function TheoryTab() {
             <button
               onClick={() => setLang("javascript")}
               className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
-                lang === "javascript" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                lang === "javascript" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62] hover:text-[#16221c]"
               }`}
             >
               JavaScript (Web)
             </button>
           </div>
         </div>
-        <pre className="overflow-x-auto bg-slate-900 p-5 font-mono text-xs leading-relaxed text-slate-100">
+        <pre className="overflow-x-auto bg-[#14201a] p-5 font-mono text-xs leading-relaxed text-[#edf2ef]">
           <code>{lang === "python" ? PY_CODE : JS_CODE}</code>
         </pre>
       </section>
