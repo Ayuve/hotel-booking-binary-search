@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 
 const PY_CODE = `def binary_search_iteratif(arr, target):
     low, high = 0, len(arr) - 1
@@ -76,8 +76,6 @@ function lowerBoundIteratif(arr, target) {
 }`;
 
 export default function TheoryTab() {
-  const [lang, setLang] = useState<"python" | "javascript">("python");
-
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-[#bfd3c5] bg-[#edf4ef] p-5">
@@ -172,37 +170,24 @@ export default function TheoryTab() {
         </ol>
       </section>
 
-      {/* Code Viewer */}
-      <section className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dcd6c8] bg-[#faf8f3] px-6 py-3.5">
-          <div>
-            <h3 className="text-base font-bold text-[#16221c]">Implementasi Kode Inti</h3>
-            <p className="text-xs text-[#5d6a62]">
-              Logika Python (notebook &amp; benchmark) identik dengan logika JavaScript (simulator web).
-            </p>
+      {/* Side-by-Side Code Comparison matching StaySearch Lab Panel 2 */}
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
+          <div className="border-b border-[#dcd6c8] bg-[#faf8f3] px-4 py-2.5 text-xs font-bold text-[#18231c]">
+            Python (.ipynb)
           </div>
-          <div className="inline-flex rounded-lg border border-[#dcd6c8] bg-[#f4f1ea] p-0.5">
-            <button
-              onClick={() => setLang("python")}
-              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
-                lang === "python" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62] hover:text-[#16221c]"
-              }`}
-            >
-              Python (.ipynb)
-            </button>
-            <button
-              onClick={() => setLang("javascript")}
-              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
-                lang === "javascript" ? "bg-white text-[#16221c] shadow-sm" : "text-[#5d6a62] hover:text-[#16221c]"
-              }`}
-            >
-              JavaScript (Web)
-            </button>
-          </div>
+          <pre className="overflow-x-auto bg-white p-4 font-mono text-[11px] leading-relaxed text-[#253129]">
+            <code>{PY_CODE}</code>
+          </pre>
         </div>
-        <pre className="overflow-x-auto bg-[#14201a] p-5 font-mono text-xs leading-relaxed text-[#edf2ef]">
-          <code>{lang === "python" ? PY_CODE : JS_CODE}</code>
-        </pre>
+        <div className="overflow-hidden rounded-xl border border-[#dcd6c8] bg-white">
+          <div className="border-b border-[#dcd6c8] bg-[#faf8f3] px-4 py-2.5 text-xs font-bold text-[#18231c]">
+            JavaScript (Web Simulator)
+          </div>
+          <pre className="overflow-x-auto bg-white p-4 font-mono text-[11px] leading-relaxed text-[#253129]">
+            <code>{JS_CODE}</code>
+          </pre>
+        </div>
       </section>
     </div>
   );

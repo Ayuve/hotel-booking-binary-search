@@ -11,6 +11,7 @@ interface Props {
 }
 
 const TABS = [
+  { id: "home", label: "Beranda" },
   { id: "sim", label: "Simulasi" },
   { id: "hotel", label: "Data Hotel" },
   { id: "bench", label: "Uji Kecepatan & Analisis" },
@@ -18,208 +19,61 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
+export interface HeroPresetLaunch {
+  key: "arrival_date" | "lead_time";
+  value: string;
+  nonce: number;
+}
+
 export default function AppShell({ analysis }: Props) {
-  const [showCover, setShowCover] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<TabId>("sim");
-  const [guideOpen, setGuideOpen] = useState<boolean>(true);
+  const [activeTab, setActiveTab] = useState<TabId>("home");
+  const [heroKey, setHeroKey] = useState<"arrival_date" | "lead_time">("arrival_date");
+  const [heroValue, setHeroValue] = useState<string>("2016-07-15");
+  const [heroLaunch, setHeroLaunch] = useState<HeroPresetLaunch | undefined>(undefined);
 
   const retensi = ((analysis.meta.clean_rows / Math.max(analysis.meta.raw_rows, 1)) * 100).toFixed(1);
   const maxSteps = Math.floor(Math.log2(Math.max(analysis.meta.clean_rows, 1))) + 1;
+  const arrivalRecs = analysis.benchmark.arrival_date_int.records;
+  const fullSpeedup = arrivalRecs[arrivalRecs.length - 1]?.speedup ?? 2562.4;
 
-  const enterApp = (tab: TabId) => {
+  const navigateTo = (tab: TabId) => {
     setActiveTab(tab);
-    setShowCover(false);
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
-  if (showCover) {
-    return (
-      <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#17261e] text-[#f3f1ea]">
-        <img
-          src="/images/cover_hotel_editorial.jpg"
-          alt="Interior lobi hotel minimalis"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(95deg, #17261e 0%, rgba(23,38,30,0.92) 42%, rgba(23,38,30,0.58) 72%, rgba(23,38,30,0.28) 100%)",
-          }}
-        />
-
-        {/* Quiet Editorial Top Bar */}
-        <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-8 text-[11px] font-medium uppercase tracking-[0.22em] text-[#b4c2b9] sm:px-12">
-          <span>Hotel Booking Demand</span>
-          <span>Binary Search · O(log n)</span>
-        </header>
-
-        {/* Main Cover Lockup */}
-        <main className="relative z-10 mx-auto my-auto w-full max-w-6xl px-6 py-12 sm:px-12">
-          <div className="max-w-xl">
-            <h1 className="text-4xl font-extrabold uppercase leading-[1.03] tracking-tight text-[#f7f5ef] sm:text-5xl md:text-6xl">
-              Hotel Booking
-              <br />
-              Binary Search
-            </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#d4ddd7] sm:text-[15px]">
-              Eksplorasi perbandingan algoritma pencarian Iteratif dan Rekursif pada{" "}
-              {analysis.meta.clean_rows.toLocaleString("id-ID")} catatan reservasi hotel terurut.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-6">
-              <button
-                type="button"
-                onClick={() => enterApp("sim")}
-                className="rounded-full bg-[#c6da7d] px-7 py-3 text-xs font-extrabold uppercase tracking-[0.12em] text-[#15221b] transition hover:bg-[#d3e493]"
-              >
-                Mulai Eksplorasi
-              </button>
-              <button
-                type="button"
-                onClick={() => enterApp("hotel")}
-                className="border-b border-[#8ca194] pb-0.5 text-xs font-medium tracking-wide text-[#dbe3de] transition hover:border-[#f3f1ea] hover:text-white"
-              >
-                Langsung ke Data Hotel
-              </button>
-              <button
-                type="button"
-                onClick={() => enterApp("bench")}
-                className="border-b border-[#8ca194] pb-0.5 text-xs font-medium tracking-wide text-[#dbe3de] transition hover:border-[#f3f1ea] hover:text-white"
-              >
-                Uji Kecepatan
-              </button>
-            </div>
-          </div>
-        </main>
-
-        {/* Quiet Editorial Footer */}
-        <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/15 px-6 pb-8 pt-4 text-[11px] text-[#aebdb4] sm:px-12">
-          <span>Analisis Kompleksitas Algoritma</span>
-          <span>Simulasi · Data Hotel · Uji Kecepatan</span>
-        </footer>
-      </div>
-    );
-  }
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setHeroLaunch({ key: heroKey, value: heroValue, nonce: Date.now() });
+    navigateTo("hotel");
+  };
 
   return (
-    <div className="min-h-screen bg-[#f4f1ea] text-[#17211c]">
-      <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
-        {/* Minimal Editorial Inner Header */}
-        <header>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-medium text-[#56635b]">
-              Hotel Booking Demand · {analysis.meta.clean_rows.toLocaleString("id-ID")} baris terurut
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowCover(true)}
-              className="rounded-lg border border-[#d6d0c4] bg-[#faf8f3] px-3 py-1 text-xs font-semibold text-[#2d3b34] transition hover:border-[#1a3329] hover:text-[#17211c]"
-            >
-              ← Halaman Sampul
-            </button>
-          </div>
+    <div className="min-h-screen bg-[#f3efe6] text-[#18231c]">
+      {/* Clean Sticky Navigation matching StaySearch Lab layout */}
+      <header className="sticky top-0 z-30 border-b border-[#dfd9cc] bg-[#faf8f4]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+          <button
+            type="button"
+            onClick={() => navigateTo("home")}
+            className="font-serif text-xl font-bold tracking-tight text-[#18231c]"
+          >
+            StaySearch Lab
+          </button>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#16221c] sm:text-3xl">
-            Binary Search: Iteratif vs Rekursif
-          </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#4a574f]">
-            Cari satu nilai di daftar reservasi yang sudah terurut. Jalankan simulasinya, uji di data hotel asli, lalu lihat hasil ukur Python dari notebook.
-          </p>
-
-          {/* 4 Minimal KPI Cards (unchanged calculations) */}
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-              <div className="text-xs text-[#5d6a62]">Baris mentah</div>
-              <div className="mt-0.5 text-xl font-bold tracking-tight text-[#16221c]">
-                {analysis.meta.raw_rows.toLocaleString("id-ID")}
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#6d7a72]">Dataset Kaggle</div>
-            </div>
-            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-              <div className="text-xs text-[#5d6a62]">Baris bersih siap uji</div>
-              <div className="mt-0.5 text-xl font-bold tracking-tight text-[#16221c]">
-                {analysis.meta.clean_rows.toLocaleString("id-ID")}
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#6d7a72]">{retensi}% dipertahankan</div>
-            </div>
-            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-              <div className="text-xs text-[#5d6a62]">Cek terbanyak binary search</div>
-              <div className="mt-0.5 text-xl font-bold tracking-tight text-[#16221c]">
-                {maxSteps} cek
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#6d7a72]">
-                dibanding {analysis.meta.clean_rows.toLocaleString("id-ID")} cek untuk linear
-              </div>
-            </div>
-            <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-              <div className="text-xs text-[#5d6a62]">Pra-sorting (mergesort)</div>
-              <div className="mt-0.5 text-xl font-bold tracking-tight text-[#16221c]">
-                {analysis.meta.sort_date_ms} ms
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#6d7a72]">
-                {analysis.meta.sort_lead_ms} ms untuk lead time
-              </div>
-            </div>
-          </div>
-
-          {/* Folder-Tab "Cara Pakai" Guide Strip (from reference 1, clean & collapsible) */}
-          <div className="mt-5">
-            <div className="flex items-end justify-between">
-              <button
-                type="button"
-                onClick={() => setGuideOpen((o) => !o)}
-                className="inline-flex items-center gap-2 rounded-t-xl border border-b-0 border-[#dcd6c8] bg-[#faf8f3] px-3.5 py-1.5 text-xs font-semibold text-[#1e2d25] hover:text-[#0f766e]"
-              >
-                <span>Cara Pakai</span>
-                <span className="text-[10px] text-[#6d7a72]">{guideOpen ? "Tutup" : "Buka"}</span>
-              </button>
-            </div>
-            {guideOpen && (
-              <div className="grid gap-3 rounded-b-xl rounded-tr-xl border border-[#dcd6c8] bg-[#faf8f3] p-4 sm:grid-cols-3">
-                <div className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e3ece7] text-[11px] font-bold text-[#1a3329]">
-                    1
-                  </span>
-                  <p className="text-xs leading-snug text-[#46534b]">
-                    Buka <strong>Simulasi</strong> untuk melihat perbedaan langkah Linear vs Binary dan Call Stack Rekursif.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e3ece7] text-[11px] font-bold text-[#1a3329]">
-                    2
-                  </span>
-                  <p className="text-xs leading-snug text-[#46534b]">
-                    Masuk ke <strong>Data Hotel</strong> lalu klik preset atau isi target untuk melacak{" "}
-                    {analysis.meta.clean_rows.toLocaleString("id-ID")} baris asli.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e3ece7] text-[11px] font-bold text-[#1a3329]">
-                    3
-                  </span>
-                  <p className="text-xs leading-snug text-[#46534b]">
-                    Tinjau <strong>Uji Kecepatan &amp; Analisis</strong> untuk kurva O(log n), memori, dan audit cleaning.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Clean Underline Tabs */}
-          <nav className="mt-6 flex gap-6 border-b border-[#dcd6c8]" aria-label="Navigasi">
+          <nav className="flex flex-wrap items-center gap-1 sm:gap-5 text-xs font-semibold" aria-label="Navigasi Utama">
             {TABS.map((t) => {
               const active = activeTab === t.id;
               return (
                 <button
                   key={t.id}
-                  onClick={() => setActiveTab(t.id)}
-                  className={`-mb-px border-b-2 pb-2.5 text-sm font-semibold transition ${
+                  type="button"
+                  onClick={() => navigateTo(t.id)}
+                  className={`border-b-2 px-1.5 py-1 transition ${
                     active
-                      ? "border-[#1a3a2f] text-[#1a3a2f]"
-                      : "border-transparent text-[#5d6a62] hover:text-[#16221c]"
+                      ? "border-[#1e3326] text-[#18231c]"
+                      : "border-transparent text-[#667067] hover:text-[#18231c]"
                   }`}
                 >
                   {t.label}
@@ -227,27 +81,195 @@ export default function AppShell({ analysis }: Props) {
               );
             })}
           </nav>
-        </header>
 
-        {/* Active View */}
-        <main className="mt-6">
-          {activeTab === "sim" && <LearnTab />}
-          {activeTab === "hotel" && <SimulatorTab analysis={analysis} />}
-          {activeTab === "bench" && <BenchmarkTab analysis={analysis} />}
-        </main>
+          <button
+            type="button"
+            onClick={() => navigateTo(activeTab === "sim" ? "hotel" : "sim")}
+            className="rounded-lg bg-[#1e3326] px-4 py-2 text-xs font-semibold text-[#f5f2ea] transition hover:bg-[#14241a]"
+          >
+            {activeTab === "sim" ? "Buka Data Hotel" : "Buka Simulasi"}
+          </button>
+        </div>
+      </header>
 
-        <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-[#dcd6c8] pt-5 text-xs text-[#6d7a72]">
-          <span>Analisis Kompleksitas Algoritma · Binary Search Iteratif vs Rekursif</span>
+      <main className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-8">
+        {/* ==================== 01. BERANDA (HOMEPAGE) ==================== */}
+        {activeTab === "home" && (
+          <div className="space-y-8">
+            {/* Hero Image Banner + Floating Search Pill */}
+            <div>
+              <div className="relative overflow-hidden rounded-2xl border border-[#d6d0c2] bg-[#1b2c22] px-6 pb-20 pt-14 text-center text-white shadow-sm sm:px-12 sm:pt-20 md:pb-24">
+                <img
+                  src="/images/cover_hotel_editorial.jpg"
+                  alt="Arsitektur lobi hotel minimalis"
+                  className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(20,34,25,0.45) 0%, rgba(18,31,23,0.78) 65%, rgba(16,28,20,0.88) 100%)",
+                  }}
+                />
+                <div className="relative z-10 mx-auto max-w-3xl">
+                  <h1 className="font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-[#fbfaf6] sm:text-5xl">
+                    Binary Search Iteratif vs Rekursif pada Dataset Hotel Booking Demand
+                  </h1>
+                  <p className="mx-auto mt-3.5 max-w-2xl text-xs leading-relaxed text-[#dce4dd] sm:text-sm">
+                    Analisis Kompleksitas Algoritma Pencarian Booking Hotel &middot;{" "}
+                    {analysis.meta.raw_rows.toLocaleString("id-ID")} ke{" "}
+                    {analysis.meta.clean_rows.toLocaleString("id-ID")} Baris Data Terkurasi
+                  </p>
+                </div>
+              </div>
+
+              {/* Overlapping Floating Search Bar */}
+              <form
+                onSubmit={handleHeroSearch}
+                className="relative z-20 mx-auto -mt-10 max-w-2xl rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-3 shadow-md"
+              >
+                <div className="px-1 text-[11px] font-medium text-[#667067]">
+                  Cari berdasarkan tanggal kedatangan atau lead time...
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                  <select
+                    value={heroKey}
+                    onChange={(e) => {
+                      const nextKey = e.target.value as "arrival_date" | "lead_time";
+                      setHeroKey(nextKey);
+                      setHeroValue(nextKey === "arrival_date" ? "2016-07-15" : "30");
+                    }}
+                    aria-label="Kunci pencarian"
+                    className="rounded-lg border border-[#d6d0c2] bg-white px-3 py-2 font-mono text-xs font-semibold text-[#18231c]"
+                  >
+                    <option value="arrival_date">arrival_date_int</option>
+                    <option value="lead_time">lead_time (hari)</option>
+                  </select>
+
+                  {heroKey === "arrival_date" ? (
+                    <input
+                      type="date"
+                      min={analysis.meta.min_date}
+                      max={analysis.meta.max_date}
+                      value={heroValue}
+                      onChange={(e) => setHeroValue(e.target.value)}
+                      className="min-w-0 flex-1 rounded-lg border border-[#d6d0c2] bg-white px-3 py-2 font-mono text-xs font-semibold text-[#18231c]"
+                    />
+                  ) : (
+                    <input
+                      type="number"
+                      min={analysis.meta.min_lead}
+                      max={analysis.meta.max_lead}
+                      value={heroValue}
+                      onChange={(e) => setHeroValue(e.target.value)}
+                      placeholder="Misal: 30"
+                      className="min-w-0 flex-1 rounded-lg border border-[#d6d0c2] bg-white px-3 py-2 font-mono text-xs font-semibold text-[#18231c]"
+                    />
+                  )}
+
+                  <button
+                    type="submit"
+                    className="w-full shrink-0 rounded-lg bg-[#1e3326] px-5 py-2 text-xs font-semibold text-[#f5f2ea] transition hover:bg-[#14241a] sm:w-auto"
+                  >
+                    Temukan Booking
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* 3 Highlight KPI Cards */}
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-6 py-5 text-center">
+                <div className="font-serif text-2xl font-bold tracking-tight text-[#18231c] sm:text-3xl">
+                  {analysis.meta.raw_rows.toLocaleString("id-ID")} &rarr;{" "}
+                  {analysis.meta.clean_rows.toLocaleString("id-ID")}
+                </div>
+                <div className="mt-1 text-xs text-[#667067]">
+                  Baris Bersih (Retensi {retensi}% &middot; Merge Sort {analysis.meta.sort_date_ms} ms)
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-6 py-5 text-center">
+                <div className="font-serif text-2xl font-bold tracking-tight text-[#18231c] sm:text-3xl">
+                  {maxSteps}
+                </div>
+                <div className="mt-1 text-xs text-[#667067]">
+                  Maksimal Cek Langkah (vs {analysis.meta.clean_rows.toLocaleString("id-ID")} Linear)
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-6 py-5 text-center">
+                <div className="font-serif text-2xl font-bold tracking-tight text-[#18231c] sm:text-3xl">
+                  {fullSpeedup.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x
+                </div>
+                <div className="mt-1 text-xs text-[#667067]">Speedup vs Linear Search</div>
+              </div>
+            </div>
+
+            {/* 3 Numbered Route Cards */}
+            <div className="grid gap-4 md:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => navigateTo("sim")}
+                className="group rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-6 text-left transition hover:border-[#1e3326]"
+              >
+                <div className="font-serif text-2xl font-semibold text-[#6f786e] group-hover:text-[#1e3326]">
+                  01
+                </div>
+                <h2 className="mt-1.5 text-sm font-bold text-[#18231c]">Simulasi Interaktif</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5c665d]">
+                  Visualisasi langkah demi langkah Linear Search O(n) vs Binary Search O(log n) lengkap dengan Call Stack.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo("hotel")}
+                className="group rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-6 text-left transition hover:border-[#1e3326]"
+              >
+                <div className="font-serif text-2xl font-semibold text-[#6f786e] group-hover:text-[#1e3326]">
+                  02
+                </div>
+                <h2 className="mt-1.5 text-sm font-bold text-[#18231c]">Eksplorasi Data</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5c665d]">
+                  Pencarian langsung lower_bound &amp; upper_bound pada {analysis.meta.clean_rows.toLocaleString("id-ID")} reservasi hotel nyata plus ekspor CSV.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo("bench")}
+                className="group rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-6 text-left transition hover:border-[#1e3326]"
+              >
+                <div className="font-serif text-2xl font-semibold text-[#6f786e] group-hover:text-[#1e3326]">
+                  03
+                </div>
+                <h2 className="mt-1.5 text-sm font-bold text-[#18231c]">Benchmark Kecepatan</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5c665d]">
+                  Uji empiris Python (time.perf_counter_ns &amp; tracemalloc): R&sup2;, kurva logaritmik, serta audit cleaning 6 tahap.
+                </p>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 02-04. ACTIVE WORKSPACE TABS ==================== */}
+        {activeTab === "sim" && <LearnTab />}
+        {activeTab === "hotel" && <SimulatorTab analysis={analysis} heroLaunch={heroLaunch} />}
+        {activeTab === "bench" && <BenchmarkTab analysis={analysis} />}
+      </main>
+
+      <footer className="border-t border-[#dfd9cc] bg-[#faf8f4] px-4 py-5 text-xs text-[#667067] sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+          <span>StaySearch Lab &middot; Binary Search Iteratif vs Rekursif (Hotel Booking Demand)</span>
           <a
             href="https://github.com/Ayuve/hotel-booking-binary-search"
             target="_blank"
             rel="noreferrer"
-            className="text-[#4a574f] hover:text-[#16221c]"
+            className="font-medium text-[#1e3326] hover:underline"
           >
             GitHub Repository
           </a>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }

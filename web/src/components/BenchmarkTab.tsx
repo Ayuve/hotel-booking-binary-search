@@ -307,31 +307,40 @@ export default function BenchmarkTab({ analysis }: Props) {
 
   return (
     <div className="space-y-5">
+      <div>
+        <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#18231c] sm:text-3xl">
+          Analisis Empiris &amp; Benchmark Kecepatan
+        </h1>
+        <p className="mt-1 text-xs text-[#5c665d]">
+          Pengukuran waktu presisi Python (time.perf_counter_ns) dan profil memori puncak tracemalloc dari notebook.
+        </p>
+      </div>
+
       {/* Compact Key Summary Row */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-          <div className="text-xs text-[#5d6a62]">Kurva O(log n) Iteratif</div>
-          <div className="mt-0.5 text-lg font-bold text-[#1a3a2f]">R² = {activeBench.fit_it.r2.toFixed(4)}</div>
-          <div className="text-[11px] text-[#6d7a72]">Slope {activeBench.fit_it.slope.toFixed(3)} µs/bit</div>
+        <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-4 py-3.5">
+          <div className="text-xs text-[#5c665d]">Kurva O(log n) Iteratif</div>
+          <div className="mt-0.5 font-serif text-2xl font-bold text-[#1e3326]">R² = {activeBench.fit_it.r2.toFixed(4)}</div>
+          <div className="text-[11px] text-[#667067]">Slope {activeBench.fit_it.slope.toFixed(3)} µs/bit</div>
         </div>
-        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-          <div className="text-xs text-[#5d6a62]">Kurva O(log n) Rekursif</div>
-          <div className="mt-0.5 text-lg font-bold text-[#b93829]">R² = {activeBench.fit_rec.r2.toFixed(4)}</div>
-          <div className="text-[11px] text-[#6d7a72]">Slope {activeBench.fit_rec.slope.toFixed(3)} µs/bit</div>
+        <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-4 py-3.5">
+          <div className="text-xs text-[#5c665d]">Kurva O(log n) Rekursif</div>
+          <div className="mt-0.5 font-serif text-2xl font-bold text-[#9e5241]">R² = {activeBench.fit_rec.r2.toFixed(4)}</div>
+          <div className="text-[11px] text-[#667067]">Slope {activeBench.fit_rec.slope.toFixed(3)} µs/bit</div>
         </div>
-        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-          <div className="text-xs text-[#5d6a62]">Percepatan vs Linear</div>
-          <div className="mt-0.5 text-lg font-bold text-[#16221c]">
+        <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-4 py-3.5">
+          <div className="text-xs text-[#5c665d]">Percepatan vs Linear</div>
+          <div className="mt-0.5 font-serif text-2xl font-bold text-[#18231c]">
             {lastRec.speedup.toLocaleString("id-ID")}x
           </div>
-          <div className="text-[11px] text-[#6d7a72]">Pada n = {lastRec.n.toLocaleString("id-ID")}</div>
+          <div className="text-[11px] text-[#667067]">Pada n = {lastRec.n.toLocaleString("id-ID")}</div>
         </div>
-        <div className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
-          <div className="text-xs text-[#5d6a62]">Memori Puncak</div>
-          <div className="mt-0.5 text-lg font-bold text-[#16221c]">
+        <div className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-4 py-3.5">
+          <div className="text-xs text-[#5c665d]">Memori Puncak</div>
+          <div className="mt-0.5 font-serif text-2xl font-bold text-[#18231c]">
             {lastRec.mem_it_bytes} B vs {lastRec.mem_rec_bytes} B
           </div>
-          <div className="text-[11px] text-[#6d7a72]">Iteratif konstan vs Rekursif</div>
+          <div className="text-[11px] text-[#667067]">Iteratif konstan vs Rekursif</div>
         </div>
       </div>
 
@@ -562,8 +571,39 @@ export default function BenchmarkTab({ analysis }: Props) {
         </div>
       )}
 
+      {/* Visual 6-Stage Cleaning Pipeline Step Chain matching StaySearch Lab Panel 4 */}
+      <section className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-[#18231c]">
+            6-Stage Cleaning Pipeline ({analysis.meta.raw_rows.toLocaleString("id-ID")} &rarr;{" "}
+            {analysis.meta.clean_rows.toLocaleString("id-ID")})
+          </h3>
+          <span className="font-mono text-xs text-[#5c665d]">
+            Pra-sort Merge Sort: {analysis.meta.sort_date_ms} ms / {analysis.meta.sort_lead_ms} ms
+          </span>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          {analysis.cleaning_report.map((c, idx) => (
+            <div
+              key={c.tahap}
+              className={`rounded-lg border p-2.5 text-xs ${
+                idx === analysis.cleaning_report.length - 1
+                  ? "border-[#1e3326] bg-[#e6efe7]"
+                  : "border-[#dcd6c8] bg-white"
+              }`}
+            >
+              <div className="font-mono text-sm font-bold text-[#18231c]">
+                {c.sisa_baris.toLocaleString("id-ID")}
+              </div>
+              <div className="mt-0.5 text-[10px] leading-snug text-[#5c665d]">{c.tahap}</div>
+              <div className="mt-1 font-mono text-[10px] font-semibold text-[#1e3326]">{c.retensi_pct}%</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Collapsible Full Table */}
-      <details className="rounded-xl border border-[#dcd6c8] bg-white px-4 py-3">
+      <details className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] px-4 py-3">
         <summary className="cursor-pointer text-xs font-semibold text-[#16221c]">
           Lihat tabel angka benchmark lengkap ({selectedKey}) &amp; audit cleaning (.ipynb)
         </summary>

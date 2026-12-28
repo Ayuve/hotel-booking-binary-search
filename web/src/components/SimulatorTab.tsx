@@ -21,12 +21,14 @@ import {
   formatDateInt,
 } from "@/lib/binarySearch";
 import type { AnalysisData, BookingsPayload, CompactBookingTuple, TraceStep } from "@/lib/types";
+import type { HeroPresetLaunch } from "./AppShell";
 import NumericInput from "./NumericInput";
 
 ChartJS.register(BarController, CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 interface Props {
   analysis: AnalysisData;
+  heroLaunch?: HeroPresetLaunch;
 }
 
 interface SearchResult {
@@ -46,7 +48,7 @@ interface SearchResult {
   rows: CompactBookingTuple[];
 }
 
-export default function SimulatorTab({ analysis }: Props) {
+export default function SimulatorTab({ analysis, heroLaunch }: Props) {
   const [bookings, setBookings] = useState<BookingsPayload | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
 
@@ -209,6 +211,22 @@ export default function SimulatorTab({ analysis }: Props) {
     computeAndSet();
   }, [prepared, computeAndSet]);
 
+  useEffect(() => {
+    if (!heroLaunch) return;
+    setSpecialScenario("none");
+    setKeyType(heroLaunch.key);
+    setMode("single");
+    if (heroLaunch.key === "arrival_date") {
+      setDateSingle(heroLaunch.value);
+    } else {
+      const parsed = Number(heroLaunch.value);
+      if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
+        setLeadSingle(Math.max(0, Math.trunc(parsed)));
+      }
+    }
+    setTraceMode("lower");
+  }, [heroLaunch]);
+
   const activeSteps = useMemo(() => {
     if (!result) return [];
     if (traceMode === "lower") return result.lbSteps;
@@ -320,13 +338,13 @@ export default function SimulatorTab({ analysis }: Props) {
         {
           label: "City Hotel",
           data: labels.map((l) => map.get(l)?.city ?? 0),
-          backgroundColor: "#1a3a2f",
+          backgroundColor: "#1e3326",
           borderRadius: 4,
         },
         {
           label: "Resort Hotel",
           data: labels.map((l) => map.get(l)?.resort ?? 0),
-          backgroundColor: "#c28445",
+          backgroundColor: "#9e5241",
           borderRadius: 4,
         },
       ],
@@ -388,17 +406,19 @@ export default function SimulatorTab({ analysis }: Props) {
 
   return (
     <div className="space-y-5">
+      <div>
+        <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#18231c] sm:text-3xl">
+          Eksplorasi Data: {bookings.rows.length.toLocaleString("id-ID")} Booking Terkurasi
+        </h1>
+        <p className="mt-1 text-xs text-[#5c665d]">
+          Pilih skenario cepat atau ketik target tanggal/lead time untuk melacak binary search pada data hotel asli.
+        </p>
+      </div>
+
       {/* 1. Compact Live Controls */}
-      <section className="rounded-xl border border-[#dcd6c8] bg-white p-5">
+      <section className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold text-[#16221c]">
-              Pencarian langsung pada {bookings.rows.length.toLocaleString("id-ID")} baris reservasi
-            </h2>
-            <p className="text-xs text-[#5d6a62]">
-              Klik skenario cepat atau ubah tanggal/angka — simulasi dan hasil langsung diperbarui otomatis.
-            </p>
-          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5c665d]">Quick Preset</span>
           <div className="flex flex-wrap gap-1.5 text-xs">
             <button
               onClick={() => {
@@ -872,75 +892,47 @@ export default function SimulatorTab({ analysis }: Props) {
             </div>
           </section>
 
-          {/* 3. Real Filtered Results + Bar Chart + Table */}
+          {/* 3. Real Filtered Results: Table Left + Revenue/Chart Right matching StaySearch Lab Panel 3 */}
           {result.rows.length > 0 && (
-            <section className="space-y-4 rounded-xl border border-[#dcd6c8] bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <label className="font-semibold text-[#35423b]">
-                    Hotel
-                    <select
-                      value={selectedHotel}
-                      onChange={(e) => setSelectedHotel(e.target.value)}
-                      className="ml-2 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 text-[#16221c]"
-                    >
-                      <option value="ALL">Semua</option>
-                      {bookings.hotels.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="font-semibold text-[#35423b]">
-                    Status
-                    <select
-                      value={cancelFilter}
-                      onChange={(e) => setCancelFilter(e.target.value as "ALL" | "0" | "1")}
-                      className="ml-2 rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-2.5 py-1 text-[#16221c]"
-                    >
-                      <option value="ALL">Semua</option>
-                      <option value="0">Aktif (0)</option>
-                      <option value="1">Canceled (1)</option>
-                    </select>
-                  </label>
-                  <span className="text-[#5d6a62]">
-                    Revenue: <strong>{summaryStats.estRevenue.toLocaleString("id-ID", { maximumFractionDigits: 2 })}</strong>
-                  </span>
+            <div className="grid gap-5 lg:grid-cols-[1.35fr_0.85fr]">
+              {/* Left: Real Kaggle Hotel Records Preview */}
+              <section className="rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-sm font-bold text-[#18231c]">Preview Real Kaggle Hotel Records</h3>
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                    <label className="font-semibold text-[#5c665d]">
+                      Hotel
+                      <select
+                        value={selectedHotel}
+                        onChange={(e) => setSelectedHotel(e.target.value)}
+                        className="ml-1.5 rounded-lg border border-[#d6d0c2] bg-white px-2.5 py-1 text-[#18231c]"
+                      >
+                        <option value="ALL">Semua</option>
+                        {bookings.hotels.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="font-semibold text-[#5c665d]">
+                      Status
+                      <select
+                        value={cancelFilter}
+                        onChange={(e) => setCancelFilter(e.target.value as "ALL" | "0" | "1")}
+                        className="ml-1.5 rounded-lg border border-[#d6d0c2] bg-white px-2.5 py-1 text-[#18231c]"
+                      >
+                        <option value="ALL">Semua</option>
+                        <option value="0">Aktif (0)</option>
+                        <option value="1">Canceled (1)</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
 
-                <button
-                  onClick={downloadCsv}
-                  className="rounded-lg border border-[#d4cec0] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#16221c] hover:border-[#1a3a2f]"
-                >
-                  Unduh CSV ({summaryStats.count.toLocaleString("id-ID")})
-                </button>
-              </div>
-
-              {chartData && (
-                <div className="h-56">
-                  <Bar
-                    data={chartData}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
-                      scales: {
-                        x: { stacked: true },
-                        y: { stacked: true, beginAtZero: true, title: { display: true, text: "Jumlah Booking" } },
-                      },
-                    }}
-                  />
-                </div>
-              )}
-
-              <details className="rounded-lg border border-[#dcd6c8] bg-[#faf8f3] px-3.5 py-2.5">
-                <summary className="cursor-pointer text-xs font-semibold text-[#16221c]">
-                  Lihat tabel data hasil pencarian (100 dari {filteredRows.length.toLocaleString("id-ID")} baris)
-                </summary>
                 <div className="mt-3 overflow-x-auto rounded-lg border border-[#dcd6c8] bg-white">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#f4f1ea] font-bold text-[#46534b]">
+                    <thead className="bg-[#f3efe6] font-bold text-[#4a564d]">
                       <tr>
                         <th className="px-3 py-2">Hotel</th>
                         <th className="px-3 py-2">Tanggal</th>
@@ -948,11 +940,10 @@ export default function SimulatorTab({ analysis }: Props) {
                         <th className="px-3 py-2 text-right">Malam</th>
                         <th className="px-3 py-2 text-right">ADR</th>
                         <th className="px-3 py-2">Status</th>
-                        <th className="px-3 py-2">Segmen</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#ece7dc] text-[#35423b]">
-                      {filteredRows.slice(0, 100).map((r, idx) => (
+                    <tbody className="divide-y divide-[#ece7dc] text-[#2d3830]">
+                      {filteredRows.slice(0, 8).map((r, idx) => (
                         <tr key={idx}>
                           <td className="px-3 py-1.5 font-medium">{bookings.hotels[r[0]]}</td>
                           <td className="px-3 py-1.5 font-mono">{formatDateInt(r[1])}</td>
@@ -962,20 +953,96 @@ export default function SimulatorTab({ analysis }: Props) {
                           <td className="px-3 py-1.5">
                             <span
                               className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                                r[6] === 1 ? "bg-[#fdf5f3] text-[#9f2d2d]" : "bg-[#e6f4ea] text-[#15803d]"
+                                r[6] === 1 ? "bg-[#fdf5f3] text-[#9e5241]" : "bg-[#e6f0e8] text-[#1e6036]"
                               }`}
                             >
                               {r[6] === 1 ? "Canceled" : "Aktif"}
                             </span>
                           </td>
-                          <td className="px-3 py-1.5">{bookings.segments[r[7]]}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </details>
-            </section>
+
+                {filteredRows.length > 8 && (
+                  <details className="mt-3 rounded-lg border border-[#dcd6c8] bg-white px-3.5 py-2">
+                    <summary className="cursor-pointer text-xs font-semibold text-[#1e3326]">
+                      Lihat tabel data hasil pencarian (100 dari {filteredRows.length.toLocaleString("id-ID")} baris)
+                    </summary>
+                    <div className="mt-2.5 max-h-72 overflow-auto rounded-lg border border-[#ece7dc]">
+                      <table className="w-full text-left text-xs">
+                        <thead className="sticky top-0 bg-[#f3efe6] font-bold text-[#4a564d]">
+                          <tr>
+                            <th className="px-3 py-2">Hotel</th>
+                            <th className="px-3 py-2">Tanggal</th>
+                            <th className="px-3 py-2 text-right">Lead Time</th>
+                            <th className="px-3 py-2 text-right">Malam</th>
+                            <th className="px-3 py-2 text-right">ADR</th>
+                            <th className="px-3 py-2">Status</th>
+                            <th className="px-3 py-2">Segmen</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#ece7dc] text-[#2d3830]">
+                          {filteredRows.slice(0, 100).map((r, idx) => (
+                            <tr key={idx}>
+                              <td className="px-3 py-1.5 font-medium">{bookings.hotels[r[0]]}</td>
+                              <td className="px-3 py-1.5 font-mono">{formatDateInt(r[1])}</td>
+                              <td className="px-3 py-1.5 text-right font-mono">{r[2]}</td>
+                              <td className="px-3 py-1.5 text-right font-mono">{r[3]}</td>
+                              <td className="px-3 py-1.5 text-right font-mono">{r[5].toFixed(2)}</td>
+                              <td className="px-3 py-1.5">
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    r[6] === 1 ? "bg-[#fdf5f3] text-[#9e5241]" : "bg-[#e6f0e8] text-[#1e6036]"
+                                  }`}
+                                >
+                                  {r[6] === 1 ? "Canceled" : "Aktif"}
+                                </span>
+                              </td>
+                              <td className="px-3 py-1.5">{bookings.segments[r[7]]}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                )}
+              </section>
+
+              {/* Right: Revenue & Chart + Download CSV */}
+              <section className="flex flex-col justify-between space-y-4 rounded-xl border border-[#dcd6c8] bg-[#fbfaf6] p-5">
+                <div>
+                  <h3 className="text-sm font-bold text-[#18231c]">Revenue &amp; Distribusi Hotel</h3>
+                  <div className="mt-1 text-xs text-[#5c665d]">
+                    Revenue: <strong className="font-mono text-[#18231c]">{summaryStats.estRevenue.toLocaleString("id-ID", { maximumFractionDigits: 2 })}</strong>
+                  </div>
+                  {chartData && (
+                    <div className="mt-3 h-56 rounded-lg border border-[#e6e0d4] bg-white p-2">
+                      <Bar
+                        data={chartData}
+                        options={{
+                          responsive: true,
+                          maintainAspectRatio: false,
+                          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+                          scales: {
+                            x: { stacked: true },
+                            y: { stacked: true, beginAtZero: true, title: { display: true, text: "Jumlah Booking" } },
+                          },
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={downloadCsv}
+                  className="w-full rounded-lg border border-[#d6d0c2] bg-white px-4 py-2 text-xs font-bold text-[#18231c] transition hover:border-[#1e3326]"
+                >
+                  Unduh CSV ({summaryStats.count.toLocaleString("id-ID")})
+                </button>
+              </section>
+            </div>
           )}
         </>
       )}
