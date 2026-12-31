@@ -2,7 +2,7 @@
 
 Implementasi, audit pembersihan data, serta evaluasi empiris efisiensi waktu dan kompleksitas ruang algoritma **Binary Search Iteratif** dan **Rekursif** pada dataset reservasi hotel historis.
 
-**Live Web App (Vercel):** [https://hotel-booking-binary-search.vercel.app/](https://hotel-booking-binary-search.vercel.app/)
+**Live Web App (Vercel):** [https://staysearch-lab.vercel.app/](https://staysearch-lab.vercel.app/)
 
 Aplikasi web interaktif menyediakan tiga menu utama untuk audiens umum maupun kebutuhan analisis:
 1. **Simulasi** — Perbandingan langkah *Linear Search* vs *Binary Search* (mode Iteratif dan Rekursif lengkap dengan visualisasi *Call Stack*).
@@ -130,7 +130,7 @@ hotel-booking-binary-search/
 
 ### Aplikasi Web & Menjalankan Lokal
 
-- **Live Deployment (Vercel):** [https://hotel-booking-binary-search.vercel.app/](https://hotel-booking-binary-search.vercel.app/)
+- **Live Deployment (Vercel):** [https://staysearch-lab.vercel.app/](https://staysearch-lab.vercel.app/)
 
 #### Menjalankan Web Next.js Secara Lokal
 ```bash
