@@ -138,7 +138,7 @@ cd web
 npm install
 npm run dev
 ```
-Untuk deploy ke **Vercel**, hubungkan repository **`Ayuve/hotel-booking-binary-search`** lalu atur **Root Directory** ke **`web`**.
+Untuk deploy ke **Vercel**, hubungkan repository **`Ayuve/staysearch-lab`** lalu atur **Root Directory** ke **`web`**.
 
 ### Menjalankan Aplikasi Streamlit (Opsional)
 ```bash
@@ -147,4 +147,4 @@ streamlit run app.py
 ```
 
 ### Deploy ke Streamlit Community Cloud
-Buka [share.streamlit.io](https://share.streamlit.io), hubungkan repository **`Ayuve/hotel-booking-binary-search`** (branch `main`), dan atur **Main file path** ke **`app.py`**.
+Buka [share.streamlit.io](https://share.streamlit.io), hubungkan repository **`Ayuve/staysearch-lab`** (branch `main`), dan atur **Main file path** ke **`app.py`**.
